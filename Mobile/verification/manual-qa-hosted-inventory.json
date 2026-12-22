@@ -1,0 +1,898 @@
+{
+  "project": "vertex-82993",
+  "firebaseDefaultBucket": null,
+  "counts": {
+    "bookingEvents": 12,
+    "bookings": 10,
+    "calendars": 9,
+    "facilities": 6,
+    "fields": 6,
+    "ownerDirectory": 2,
+    "users": 5,
+    "users/favorites": 5
+  },
+  "auth": [
+    {
+      "id": "sNTE564xHEbsqrRR4YkC3B4TPpf2",
+      "kind": "explicit-qa",
+      "verified": true,
+      "disabled": false
+    },
+    {
+      "id": "slW6GyE0FGgqVud5oNVemXqj4mC3",
+      "kind": "explicit-qa",
+      "verified": true,
+      "disabled": false
+    },
+    {
+      "id": "tWFUmHOhPDfez8pL5YdZ7ICOaP42",
+      "kind": "intended-admin",
+      "verified": true,
+      "disabled": false
+    },
+    {
+      "id": "wSAjZSp29aPDhpVrbLDZF0q4xSy1",
+      "kind": "explicit-qa",
+      "verified": true,
+      "disabled": false
+    },
+    {
+      "id": "wdXBQhijwlNMASy124LTNtCySEp1",
+      "kind": "unclassified",
+      "verified": true,
+      "disabled": false
+    }
+  ],
+  "proposedCleanup": {
+    "authIds": [
+      "sNTE564xHEbsqrRR4YkC3B4TPpf2",
+      "slW6GyE0FGgqVud5oNVemXqj4mC3",
+      "wSAjZSp29aPDhpVrbLDZF0q4xSy1",
+      "wdXBQhijwlNMASy124LTNtCySEp1"
+    ],
+    "documentPaths": [
+      "bookingEvents/ZtGFmgJ0C67sh32QCgNs_0",
+      "bookingEvents/ZtGFmgJ0C67sh32QCgNs_1",
+      "bookingEvents/o6vDerkqRM3uRpj881X1_0",
+      "bookingEvents/vertex-qa-booking-mxmi8odc_0",
+      "bookingEvents/vertex-qa-booking-mxmidc2x_0",
+      "bookingEvents/vertex-qa-booking-mxmj69so_0",
+      "bookingEvents/vertex-qa-booking-mxmj69so_1",
+      "bookingEvents/vertex-qa-booking-mxnbldxc_0",
+      "bookingEvents/vertex-qa-booking-mxnbldxc_1",
+      "bookingEvents/vertex-qa-booking-mxnbm7l2_0",
+      "bookingEvents/vertex-qa-booking-mxnbm7l2_1",
+      "bookingEvents/vertex-qa-booking-mxnbm7l2_2",
+      "bookings/2fWmmTNTxVwrfu5dFAsR",
+      "bookings/JScOO5cD1p4LbHPihDLF",
+      "bookings/ULmE1m93hp5sNOMTRMX6",
+      "bookings/ZtGFmgJ0C67sh32QCgNs",
+      "bookings/o6vDerkqRM3uRpj881X1",
+      "bookings/vertex-qa-booking-mxmi8odc",
+      "bookings/vertex-qa-booking-mxmidc2x",
+      "bookings/vertex-qa-booking-mxmj69so",
+      "bookings/vertex-qa-booking-mxnbldxc",
+      "bookings/vertex-qa-booking-mxnbm7l2",
+      "calendars/BOa4vqiVaYzxCLn5LoIU_1797379200000",
+      "calendars/vertex-qa-pitch-mxmi8odc_1797465600000",
+      "calendars/vertex-qa-pitch-mxmidc2x_1797465600000",
+      "calendars/vertex-qa-pitch-mxmj69so_1797465600000",
+      "calendars/vertex-qa-pitch-mxmj69so_1797552000000",
+      "calendars/vertex-qa-pitch-mxnbldxc_1797465600000",
+      "calendars/vertex-qa-pitch-mxnbldxc_1797552000000",
+      "calendars/vertex-qa-pitch-mxnbm7l2_1797465600000",
+      "calendars/vertex-qa-pitch-mxnbm7l2_1797552000000",
+      "facilities/8bY1G22vPTXm4Nq2yW2u",
+      "facilities/vertex-qa-venue-mxmi8odc",
+      "facilities/vertex-qa-venue-mxmidc2x",
+      "facilities/vertex-qa-venue-mxmj69so",
+      "facilities/vertex-qa-venue-mxnbldxc",
+      "facilities/vertex-qa-venue-mxnbm7l2",
+      "fields/BOa4vqiVaYzxCLn5LoIU",
+      "fields/vertex-qa-pitch-mxmi8odc",
+      "fields/vertex-qa-pitch-mxmidc2x",
+      "fields/vertex-qa-pitch-mxmj69so",
+      "fields/vertex-qa-pitch-mxnbldxc",
+      "fields/vertex-qa-pitch-mxnbm7l2",
+      "ownerDirectory/wSAjZSp29aPDhpVrbLDZF0q4xSy1",
+      "ownerDirectory/wdXBQhijwlNMASy124LTNtCySEp1",
+      "users/sNTE564xHEbsqrRR4YkC3B4TPpf2",
+      "users/slW6GyE0FGgqVud5oNVemXqj4mC3",
+      "users/slW6GyE0FGgqVud5oNVemXqj4mC3/favorites/vertex-qa-pitch-mxmi8odc",
+      "users/slW6GyE0FGgqVud5oNVemXqj4mC3/favorites/vertex-qa-pitch-mxmidc2x",
+      "users/slW6GyE0FGgqVud5oNVemXqj4mC3/favorites/vertex-qa-pitch-mxmj69so",
+      "users/slW6GyE0FGgqVud5oNVemXqj4mC3/favorites/vertex-qa-pitch-mxnbldxc",
+      "users/slW6GyE0FGgqVud5oNVemXqj4mC3/favorites/vertex-qa-pitch-mxnbm7l2",
+      "users/wSAjZSp29aPDhpVrbLDZF0q4xSy1",
+      "users/wdXBQhijwlNMASy124LTNtCySEp1"
+    ]
+  },
+  "heldForOwnerClassification": {
+    "authIds": [],
+    "documentPaths": []
+  },
+  "preservedAdminUid": "tWFUmHOhPDfez8pL5YdZ7ICOaP42",
+  "documents": [
+    {
+      "path": "bookingEvents/ZtGFmgJ0C67sh32QCgNs_0",
+      "missing": false,
+      "updateTime": "2026-12-14T12:54:13.894062Z",
+      "data": {
+        "bookingId": "ZtGFmgJ0C67sh32QCgNs",
+        "customerId": "tWFUmHOhPDfez8pL5YdZ7ICOaP42"
+      }
+    },
+    {
+      "path": "bookingEvents/ZtGFmgJ0C67sh32QCgNs_1",
+      "missing": false,
+      "updateTime": "2026-12-14T12:59:47.271478Z",
+      "data": {
+        "bookingId": "ZtGFmgJ0C67sh32QCgNs",
+        "customerId": "tWFUmHOhPDfez8pL5YdZ7ICOaP42"
+      }
+    },
+    {
+      "path": "bookingEvents/o6vDerkqRM3uRpj881X1_0",
+      "missing": false,
+      "updateTime": "2026-12-14T13:15:21.870302Z",
+      "data": {
+        "customerId": "tWFUmHOhPDfez8pL5YdZ7ICOaP42",
+        "bookingId": "o6vDerkqRM3uRpj881X1"
+      }
+    },
+    {
+      "path": "bookingEvents/vertex-qa-booking-mxmi8odc_0",
+      "missing": false,
+      "updateTime": "2026-12-13T23:59:08.006899Z",
+      "data": {
+        "bookingId": "vertex-qa-booking-mxmi8odc",
+        "customerId": "slW6GyE0FGgqVud5oNVemXqj4mC3"
+      }
+    },
+    {
+      "path": "bookingEvents/vertex-qa-booking-mxmidc2x_0",
+      "missing": false,
+      "updateTime": "2026-12-14T00:02:43.194498Z",
+      "data": {
+        "customerId": "slW6GyE0FGgqVud5oNVemXqj4mC3",
+        "bookingId": "vertex-qa-booking-mxmidc2x"
+      }
+    },
+    {
+      "path": "bookingEvents/vertex-qa-booking-mxmj69so_0",
+      "missing": false,
+      "updateTime": "2026-12-14T00:25:13.445488Z",
+      "data": {
+        "bookingId": "vertex-qa-booking-mxmj69so",
+        "customerId": "slW6GyE0FGgqVud5oNVemXqj4mC3"
+      }
+    },
+    {
+      "path": "bookingEvents/vertex-qa-booking-mxmj69so_1",
+      "missing": false,
+      "updateTime": "2026-12-14T00:25:14.031057Z",
+      "data": {
+        "customerId": "slW6GyE0FGgqVud5oNVemXqj4mC3",
+        "bookingId": "vertex-qa-booking-mxmj69so"
+      }
+    },
+    {
+      "path": "bookingEvents/vertex-qa-booking-mxnbldxc_0",
+      "missing": false,
+      "updateTime": "2026-12-14T13:40:49.740003Z",
+      "data": {
+        "bookingId": "vertex-qa-booking-mxnbldxc",
+        "customerId": "slW6GyE0FGgqVud5oNVemXqj4mC3"
+      }
+    },
+    {
+      "path": "bookingEvents/vertex-qa-booking-mxnbldxc_1",
+      "missing": false,
+      "updateTime": "2026-12-14T13:40:50.293816Z",
+      "data": {
+        "customerId": "slW6GyE0FGgqVud5oNVemXqj4mC3",
+        "bookingId": "vertex-qa-booking-mxnbldxc"
+      }
+    },
+    {
+      "path": "bookingEvents/vertex-qa-booking-mxnbm7l2_0",
+      "missing": false,
+      "updateTime": "2026-12-14T13:41:28.055806Z",
+      "data": {
+        "bookingId": "vertex-qa-booking-mxnbm7l2",
+        "customerId": "slW6GyE0FGgqVud5oNVemXqj4mC3"
+      }
+    },
+    {
+      "path": "bookingEvents/vertex-qa-booking-mxnbm7l2_1",
+      "missing": false,
+      "updateTime": "2026-12-14T13:41:28.692107Z",
+      "data": {
+        "bookingId": "vertex-qa-booking-mxnbm7l2",
+        "customerId": "slW6GyE0FGgqVud5oNVemXqj4mC3"
+      }
+    },
+    {
+      "path": "bookingEvents/vertex-qa-booking-mxnbm7l2_2",
+      "missing": false,
+      "updateTime": "2026-12-14T13:41:30.105828Z",
+      "data": {
+        "customerId": "slW6GyE0FGgqVud5oNVemXqj4mC3",
+        "bookingId": "vertex-qa-booking-mxnbm7l2"
+      }
+    },
+    {
+      "path": "bookings/2fWmmTNTxVwrfu5dFAsR",
+      "missing": false,
+      "updateTime": "2026-12-14T13:14:26.342107Z",
+      "data": {
+        "status": "confirmed",
+        "customerId": "",
+        "fieldId": "BOa4vqiVaYzxCLn5LoIU",
+        "kind": "block",
+        "ownerId": "wdXBQhijwlNMASy124LTNtCySEp1"
+      }
+    },
+    {
+      "path": "bookings/JScOO5cD1p4LbHPihDLF",
+      "missing": false,
+      "updateTime": "2026-12-14T13:14:32.991133Z",
+      "data": {
+        "status": "confirmed",
+        "fieldId": "BOa4vqiVaYzxCLn5LoIU",
+        "ownerId": "wdXBQhijwlNMASy124LTNtCySEp1",
+        "kind": "block",
+        "customerId": ""
+      }
+    },
+    {
+      "path": "bookings/ULmE1m93hp5sNOMTRMX6",
+      "missing": false,
+      "updateTime": "2026-12-14T13:14:30.513865Z",
+      "data": {
+        "customerId": "",
+        "status": "confirmed",
+        "kind": "block",
+        "ownerId": "wdXBQhijwlNMASy124LTNtCySEp1",
+        "fieldId": "BOa4vqiVaYzxCLn5LoIU"
+      }
+    },
+    {
+      "path": "bookings/ZtGFmgJ0C67sh32QCgNs",
+      "missing": false,
+      "updateTime": "2026-12-14T12:59:47.271478Z",
+      "data": {
+        "status": "cancelled",
+        "customerId": "tWFUmHOhPDfez8pL5YdZ7ICOaP42",
+        "fieldId": "vertex-qa-pitch-mxmj69so",
+        "ownerId": "wSAjZSp29aPDhpVrbLDZF0q4xSy1",
+        "kind": "booking"
+      }
+    },
+    {
+      "path": "bookings/o6vDerkqRM3uRpj881X1",
+      "missing": false,
+      "updateTime": "2026-12-14T13:15:21.870302Z",
+      "data": {
+        "customerId": "tWFUmHOhPDfez8pL5YdZ7ICOaP42",
+        "status": "confirmed",
+        "kind": "booking",
+        "ownerId": "wdXBQhijwlNMASy124LTNtCySEp1",
+        "fieldId": "BOa4vqiVaYzxCLn5LoIU"
+      }
+    },
+    {
+      "path": "bookings/vertex-qa-booking-mxmi8odc",
+      "missing": false,
+      "updateTime": "2026-12-13T23:59:08.006899Z",
+      "data": {
+        "ownerId": "wSAjZSp29aPDhpVrbLDZF0q4xSy1",
+        "fieldId": "vertex-qa-pitch-mxmi8odc",
+        "customerId": "slW6GyE0FGgqVud5oNVemXqj4mC3",
+        "status": "confirmed",
+        "kind": "booking"
+      }
+    },
+    {
+      "path": "bookings/vertex-qa-booking-mxmidc2x",
+      "missing": false,
+      "updateTime": "2026-12-14T00:02:43.194498Z",
+      "data": {
+        "status": "confirmed",
+        "kind": "booking",
+        "fieldId": "vertex-qa-pitch-mxmidc2x",
+        "ownerId": "wSAjZSp29aPDhpVrbLDZF0q4xSy1",
+        "customerId": "slW6GyE0FGgqVud5oNVemXqj4mC3"
+      }
+    },
+    {
+      "path": "bookings/vertex-qa-booking-mxmj69so",
+      "missing": false,
+      "updateTime": "2026-12-14T00:25:14.031057Z",
+      "data": {
+        "status": "confirmed",
+        "customerId": "slW6GyE0FGgqVud5oNVemXqj4mC3",
+        "ownerId": "wSAjZSp29aPDhpVrbLDZF0q4xSy1",
+        "fieldId": "vertex-qa-pitch-mxmj69so",
+        "kind": "booking"
+      }
+    },
+    {
+      "path": "bookings/vertex-qa-booking-mxnbldxc",
+      "missing": false,
+      "updateTime": "2026-12-14T13:40:50.293816Z",
+      "data": {
+        "fieldId": "vertex-qa-pitch-mxnbldxc",
+        "status": "confirmed",
+        "ownerId": "wSAjZSp29aPDhpVrbLDZF0q4xSy1",
+        "kind": "booking",
+        "customerId": "slW6GyE0FGgqVud5oNVemXqj4mC3"
+      }
+    },
+    {
+      "path": "bookings/vertex-qa-booking-mxnbm7l2",
+      "missing": false,
+      "updateTime": "2026-12-14T13:41:30.105828Z",
+      "data": {
+        "ownerId": "wSAjZSp29aPDhpVrbLDZF0q4xSy1",
+        "fieldId": "vertex-qa-pitch-mxnbm7l2",
+        "kind": "booking",
+        "status": "cancelled",
+        "customerId": "slW6GyE0FGgqVud5oNVemXqj4mC3"
+      }
+    },
+    {
+      "path": "calendars/BOa4vqiVaYzxCLn5LoIU_1797379200000",
+      "missing": false,
+      "updateTime": "2026-12-14T13:15:21.870302Z",
+      "data": {
+        "bookingId": "o6vDerkqRM3uRpj881X1"
+      }
+    },
+    {
+      "path": "calendars/vertex-qa-pitch-mxmi8odc_1797465600000",
+      "missing": false,
+      "updateTime": "2026-12-13T23:59:08.006899Z",
+      "data": {
+        "bookingId": "vertex-qa-booking-mxmi8odc"
+      }
+    },
+    {
+      "path": "calendars/vertex-qa-pitch-mxmidc2x_1797465600000",
+      "missing": false,
+      "updateTime": "2026-12-14T00:02:43.194498Z",
+      "data": {
+        "bookingId": "vertex-qa-booking-mxmidc2x"
+      }
+    },
+    {
+      "path": "calendars/vertex-qa-pitch-mxmj69so_1797465600000",
+      "missing": false,
+      "updateTime": "2026-12-14T00:25:14.031057Z",
+      "data": {
+        "bookingId": "vertex-qa-booking-mxmj69so"
+      }
+    },
+    {
+      "path": "calendars/vertex-qa-pitch-mxmj69so_1797552000000",
+      "missing": false,
+      "updateTime": "2026-12-14T12:59:47.271478Z",
+      "data": {
+        "bookingId": "ZtGFmgJ0C67sh32QCgNs"
+      }
+    },
+    {
+      "path": "calendars/vertex-qa-pitch-mxnbldxc_1797465600000",
+      "missing": false,
+      "updateTime": "2026-12-14T13:40:50.293816Z",
+      "data": {
+        "bookingId": "vertex-qa-booking-mxnbldxc"
+      }
+    },
+    {
+      "path": "calendars/vertex-qa-pitch-mxnbldxc_1797552000000",
+      "missing": false,
+      "updateTime": "2026-12-14T13:40:50.293816Z",
+      "data": {
+        "bookingId": "vertex-qa-booking-mxnbldxc"
+      }
+    },
+    {
+      "path": "calendars/vertex-qa-pitch-mxnbm7l2_1797465600000",
+      "missing": false,
+      "updateTime": "2026-12-14T13:41:28.692107Z",
+      "data": {
+        "bookingId": "vertex-qa-booking-mxnbm7l2"
+      }
+    },
+    {
+      "path": "calendars/vertex-qa-pitch-mxnbm7l2_1797552000000",
+      "missing": false,
+      "updateTime": "2026-12-14T13:41:30.105828Z",
+      "data": {
+        "bookingId": "vertex-qa-booking-mxnbm7l2"
+      }
+    },
+    {
+      "path": "facilities/8bY1G22vPTXm4Nq2yW2u",
+      "missing": false,
+      "updateTime": "2026-12-14T13:11:18.903336Z",
+      "data": {
+        "longitude": 30,
+        "ownerId": "wdXBQhijwlNMASy124LTNtCySEp1",
+        "latitude": 31,
+        "sports": [
+          "football"
+        ],
+        "name": "nour"
+      }
+    },
+    {
+      "path": "facilities/vertex-qa-venue-mxmi8odc",
+      "missing": false,
+      "updateTime": "2026-12-14T12:36:08.307837Z",
+      "data": {
+        "latitude": 29.96,
+        "name": "VERTEX QA Venue mxmi8odc",
+        "ownerId": "wSAjZSp29aPDhpVrbLDZF0q4xSy1",
+        "longitude": 31.25,
+        "sports": [
+          "football"
+        ]
+      }
+    },
+    {
+      "path": "facilities/vertex-qa-venue-mxmidc2x",
+      "missing": false,
+      "updateTime": "2026-12-14T00:22:45.789698Z",
+      "data": {
+        "longitude": 31.25,
+        "ownerId": "wSAjZSp29aPDhpVrbLDZF0q4xSy1",
+        "latitude": 29.96,
+        "name": "VERTEX QA Venue mxmidc2x",
+        "sports": [
+          "football"
+        ]
+      }
+    },
+    {
+      "path": "facilities/vertex-qa-venue-mxmj69so",
+      "missing": false,
+      "updateTime": "2026-12-14T00:25:11.554862Z",
+      "data": {
+        "latitude": 29.96,
+        "sports": [
+          "football"
+        ],
+        "name": "VERTEX QA Venue mxmj69so",
+        "ownerId": "wSAjZSp29aPDhpVrbLDZF0q4xSy1",
+        "longitude": 31.25
+      }
+    },
+    {
+      "path": "facilities/vertex-qa-venue-mxnbldxc",
+      "missing": false,
+      "updateTime": "2026-12-14T13:40:47.847398Z",
+      "data": {
+        "ownerId": "wSAjZSp29aPDhpVrbLDZF0q4xSy1",
+        "sports": [
+          "football"
+        ],
+        "name": "VERTEX QA Venue mxnbldxc",
+        "latitude": 29.96,
+        "longitude": 31.25
+      }
+    },
+    {
+      "path": "facilities/vertex-qa-venue-mxnbm7l2",
+      "missing": false,
+      "updateTime": "2026-12-14T13:41:26.072721Z",
+      "data": {
+        "latitude": 29.96,
+        "ownerId": "wSAjZSp29aPDhpVrbLDZF0q4xSy1",
+        "longitude": 31.25,
+        "sports": [
+          "football"
+        ],
+        "name": "VERTEX QA Venue mxnbm7l2"
+      }
+    },
+    {
+      "path": "fields/BOa4vqiVaYzxCLn5LoIU",
+      "missing": false,
+      "updateTime": "2026-12-14T13:14:17.716925Z",
+      "data": {
+        "photos": [
+          {
+            "uploaded": true,
+            "sha256": "d3f89bfb1876dc684e121a6d5d165eccbb658c5e2fb9ac9c288d5a9e022b9cb8"
+          }
+        ],
+        "facilityId": "8bY1G22vPTXm4Nq2yW2u",
+        "ownerId": "wdXBQhijwlNMASy124LTNtCySEp1",
+        "name": "ghh",
+        "price": 222,
+        "format": 7,
+        "minutes": 60,
+        "status": "active",
+        "sport": "football",
+        "hours": [
+          {
+            "close": 720,
+            "open": 0
+          },
+          null,
+          {
+            "open": 0,
+            "close": 1080
+          },
+          null,
+          null,
+          null,
+          null
+        ],
+        "qaMarker": false
+      }
+    },
+    {
+      "path": "fields/vertex-qa-pitch-mxmi8odc",
+      "missing": false,
+      "updateTime": "2026-12-14T12:34:02.057514Z",
+      "data": {
+        "sport": "padel",
+        "hours": [
+          {
+            "open": 0,
+            "close": 1440
+          },
+          {
+            "close": 1440,
+            "open": 0
+          },
+          {
+            "open": 0,
+            "close": 1440
+          },
+          {
+            "close": 1440,
+            "open": 0
+          },
+          {
+            "close": 1440,
+            "open": 0
+          },
+          {
+            "open": 0,
+            "close": 1440
+          },
+          {
+            "close": 1440,
+            "open": 0
+          }
+        ],
+        "ownerId": "wSAjZSp29aPDhpVrbLDZF0q4xSy1",
+        "photos": [
+          "assets/venues/district.jpg"
+        ],
+        "price": 575,
+        "minutes": 60,
+        "status": "active",
+        "name": "VERTEX QA Pitch mxmi8odc",
+        "format": 5,
+        "facilityId": "vertex-qa-venue-mxmi8odc",
+        "qaMarker": true
+      }
+    },
+    {
+      "path": "fields/vertex-qa-pitch-mxmidc2x",
+      "missing": false,
+      "updateTime": "2026-12-14T00:02:41.942569Z",
+      "data": {
+        "format": 5,
+        "name": "VERTEX QA Pitch mxmidc2x",
+        "status": "active",
+        "minutes": 60,
+        "photos": [
+          "assets/venues/district.jpg"
+        ],
+        "price": 575,
+        "ownerId": "wSAjZSp29aPDhpVrbLDZF0q4xSy1",
+        "hours": [
+          {
+            "open": 0,
+            "close": 1440
+          },
+          {
+            "open": 0,
+            "close": 1440
+          },
+          {
+            "open": 0,
+            "close": 1440
+          },
+          {
+            "close": 1440,
+            "open": 0
+          },
+          {
+            "close": 1440,
+            "open": 0
+          },
+          {
+            "open": 0,
+            "close": 1440
+          },
+          {
+            "close": 1440,
+            "open": 0
+          }
+        ],
+        "facilityId": "vertex-qa-venue-mxmidc2x",
+        "sport": "football",
+        "qaMarker": true
+      }
+    },
+    {
+      "path": "fields/vertex-qa-pitch-mxmj69so",
+      "missing": false,
+      "updateTime": "2026-12-14T00:25:11.777230Z",
+      "data": {
+        "name": "VERTEX QA Final Pitch mxmj69so",
+        "format": 5,
+        "minutes": 60,
+        "status": "active",
+        "ownerId": "wSAjZSp29aPDhpVrbLDZF0q4xSy1",
+        "photos": [
+          {
+            "uploaded": true,
+            "sha256": "078aafbaa392657f0592825859b08dc3c9d3fac393264e3b1923a72a980d3a32"
+          }
+        ],
+        "price": 575,
+        "hours": [
+          {
+            "open": 0,
+            "close": 1440
+          },
+          {
+            "close": 1440,
+            "open": 0
+          },
+          {
+            "close": 1440,
+            "open": 0
+          },
+          {
+            "close": 1440,
+            "open": 0
+          },
+          {
+            "open": 0,
+            "close": 1440
+          },
+          {
+            "open": 0,
+            "close": 1440
+          },
+          {
+            "open": 0,
+            "close": 1440
+          }
+        ],
+        "facilityId": "vertex-qa-venue-mxmj69so",
+        "sport": "football",
+        "qaMarker": true
+      }
+    },
+    {
+      "path": "fields/vertex-qa-pitch-mxnbldxc",
+      "missing": false,
+      "updateTime": "2026-12-14T13:40:48.081788Z",
+      "data": {
+        "photos": [
+          {
+            "uploaded": true,
+            "sha256": "078aafbaa392657f0592825859b08dc3c9d3fac393264e3b1923a72a980d3a32"
+          }
+        ],
+        "ownerId": "wSAjZSp29aPDhpVrbLDZF0q4xSy1",
+        "name": "VERTEX QA Final Pitch mxnbldxc",
+        "price": 575,
+        "format": 5,
+        "minutes": 60,
+        "sport": "football",
+        "status": "active",
+        "hours": [
+          {
+            "close": 1440,
+            "open": 0
+          },
+          {
+            "close": 1440,
+            "open": 0
+          },
+          {
+            "close": 1440,
+            "open": 0
+          },
+          {
+            "open": 0,
+            "close": 1440
+          },
+          {
+            "close": 1440,
+            "open": 0
+          },
+          {
+            "open": 0,
+            "close": 1440
+          },
+          {
+            "close": 1440,
+            "open": 0
+          }
+        ],
+        "facilityId": "vertex-qa-venue-mxnbldxc",
+        "qaMarker": true
+      }
+    },
+    {
+      "path": "fields/vertex-qa-pitch-mxnbm7l2",
+      "missing": false,
+      "updateTime": "2026-12-14T13:41:26.284148Z",
+      "data": {
+        "hours": [
+          {
+            "close": 1440,
+            "open": 0
+          },
+          {
+            "close": 1440,
+            "open": 0
+          },
+          {
+            "open": 0,
+            "close": 1440
+          },
+          {
+            "open": 0,
+            "close": 1440
+          },
+          {
+            "close": 1440,
+            "open": 0
+          },
+          {
+            "open": 0,
+            "close": 1440
+          },
+          {
+            "close": 1440,
+            "open": 0
+          }
+        ],
+        "sport": "football",
+        "price": 575,
+        "ownerId": "wSAjZSp29aPDhpVrbLDZF0q4xSy1",
+        "photos": [
+          {
+            "uploaded": true,
+            "sha256": "078aafbaa392657f0592825859b08dc3c9d3fac393264e3b1923a72a980d3a32"
+          }
+        ],
+        "minutes": 60,
+        "name": "VERTEX QA Final Pitch mxnbm7l2",
+        "status": "active",
+        "facilityId": "vertex-qa-venue-mxnbm7l2",
+        "format": 5,
+        "qaMarker": true
+      }
+    },
+    {
+      "path": "ownerDirectory/wSAjZSp29aPDhpVrbLDZF0q4xSy1",
+      "missing": false,
+      "updateTime": "2026-12-13T23:59:04.923967Z",
+      "data": {
+        "active": true
+      }
+    },
+    {
+      "path": "ownerDirectory/wdXBQhijwlNMASy124LTNtCySEp1",
+      "missing": false,
+      "updateTime": "2026-12-14T13:04:41.183248Z",
+      "data": {
+        "active": true
+      }
+    },
+    {
+      "path": "users/sNTE564xHEbsqrRR4YkC3B4TPpf2",
+      "missing": false,
+      "updateTime": "2026-12-13T23:59:04.923967Z",
+      "data": {
+        "warnings": 0,
+        "banned": false,
+        "role": "admin"
+      }
+    },
+    {
+      "path": "users/slW6GyE0FGgqVud5oNVemXqj4mC3",
+      "missing": false,
+      "updateTime": "2026-12-14T13:41:29.707587Z",
+      "data": {
+        "role": "player",
+        "banned": false,
+        "warnings": 0
+      }
+    },
+    {
+      "path": "users/slW6GyE0FGgqVud5oNVemXqj4mC3/favorites/vertex-qa-pitch-mxmi8odc",
+      "missing": false,
+      "updateTime": "2026-12-13T23:59:07.119821Z",
+      "data": {
+        "createdAt": "2026-12-13T23:59:07.106Z"
+      }
+    },
+    {
+      "path": "users/slW6GyE0FGgqVud5oNVemXqj4mC3/favorites/vertex-qa-pitch-mxmidc2x",
+      "missing": false,
+      "updateTime": "2026-12-14T00:02:42.189074Z",
+      "data": {
+        "createdAt": "2026-12-14T00:02:42.148Z"
+      }
+    },
+    {
+      "path": "users/slW6GyE0FGgqVud5oNVemXqj4mC3/favorites/vertex-qa-pitch-mxmj69so",
+      "missing": false,
+      "updateTime": "2026-12-14T00:25:12.505276Z",
+      "data": {
+        "createdAt": "2026-12-14T00:25:12.474Z"
+      }
+    },
+    {
+      "path": "users/slW6GyE0FGgqVud5oNVemXqj4mC3/favorites/vertex-qa-pitch-mxnbldxc",
+      "missing": false,
+      "updateTime": "2026-12-14T13:40:48.803434Z",
+      "data": {
+        "createdAt": "2026-12-14T13:40:48.789Z"
+      }
+    },
+    {
+      "path": "users/slW6GyE0FGgqVud5oNVemXqj4mC3/favorites/vertex-qa-pitch-mxnbm7l2",
+      "missing": false,
+      "updateTime": "2026-12-14T13:41:27.110948Z",
+      "data": {
+        "createdAt": "2026-12-14T13:41:27.080Z"
+      }
+    },
+    {
+      "path": "users/tWFUmHOhPDfez8pL5YdZ7ICOaP42",
+      "missing": false,
+      "updateTime": "2026-12-14T13:01:53.478165Z",
+      "data": {
+        "banned": false,
+        "warnings": 0,
+        "role": "player"
+      }
+    },
+    {
+      "path": "users/wSAjZSp29aPDhpVrbLDZF0q4xSy1",
+      "missing": false,
+      "updateTime": "2026-12-13T23:59:04.923967Z",
+      "data": {
+        "banned": false,
+        "role": "owner",
+        "warnings": 0
+      }
+    },
+    {
+      "path": "users/wdXBQhijwlNMASy124LTNtCySEp1",
+      "missing": false,
+      "updateTime": "2026-12-14T13:07:18.572520Z",
+      "data": {
+        "banned": false,
+        "role": "owner",
+        "warnings": 0
+      }
+    }
+  ]
+}

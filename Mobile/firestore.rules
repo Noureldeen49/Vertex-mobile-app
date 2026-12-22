@@ -1,0 +1,426 @@
+// Source of authorization for the Spark deployment. Run the emulator suite before deploying.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function userPath(id) { return /databases/$(database)/documents/users/$(id); }
+    function ownerPath(id) { return /databases/$(database)/documents/ownerDirectory/$(id); }
+    function facilityPath(id) { return /databases/$(database)/documents/facilities/$(id); }
+    function fieldPath(id) { return /databases/$(database)/documents/fields/$(id); }
+    function bookingPath(id) { return /databases/$(database)/documents/bookings/$(id); }
+    function ratingPath(id) { return /databases/$(database)/documents/ratings/$(id); }
+    function calendarPath(id) { return /databases/$(database)/documents/calendars/$(id); }
+    function eventPath(id, revision) {
+      let key = id + '_' + string(revision);
+      return /databases/$(database)/documents/bookingEvents/$(key);
+    }
+    function self(id) { return request.auth != null && request.auth.uid == id; }
+    function uid() { return request.auth.uid; }
+    function me() { return get(userPath(uid())).data; }
+    function active() {
+      return request.auth != null && request.auth.token.email_verified == true &&
+        me().banned == false;
+    }
+    function role(value) { return active() && me().role == value; }
+    function owned(data) { return role('owner') && uid() == data.ownerId; }
+    function admin() { return role('admin'); }
+    function ownerVisible(id) { return get(ownerPath(id)).data.active == true; }
+    function text(value, low, high) {
+      return value is string && value.size() >= low && value.size() <= high;
+    }
+    function validPhone(value) {
+      return value is string &&
+        (value.matches('[+]20(1[0125][0-9]{8}|2[0-9]{8}|[3-9][0-9]{7,8})') ||
+         (value.matches('[+][1-9][0-9]{7,14}') && !value.matches('[+]20.*')));
+    }
+    function afterOwnerStatus(id, allowed) {
+      return getAfter(ownerPath(id)).data.active == allowed;
+    }
+
+    match /users/{id} {
+      allow get: if self(id) || admin();
+      allow list: if admin();
+      allow create: if self(id) &&
+        request.resource.data.keys().hasOnly(['name','email','phone','role','banned','warnings','createdAt']) &&
+        text(request.resource.data.name, 1, 100) && validPhone(request.resource.data.phone) &&
+        request.resource.data.email == request.auth.token.email &&
+        request.resource.data.role in ['player','owner'] &&
+        request.resource.data.banned == false && request.resource.data.warnings == 0 &&
+        request.resource.data.createdAt == request.time &&
+        (request.resource.data.role == 'player' || afterOwnerStatus(id, true));
+      allow update: if (self(id) && active() &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','phone','readAt','verified']) &&
+          text(request.resource.data.name, 1, 100) &&
+          (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['name','phone']) ||
+            validPhone(request.resource.data.phone)) &&
+          (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['verified']) ||
+            request.resource.data.verified == true) &&
+          (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['readAt']) ||
+            request.resource.data.readAt == request.time)) ||
+        (admin() && resource.data.role in ['player','owner'] &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['banned','warnings']) &&
+          request.resource.data.banned is bool && request.resource.data.banned != resource.data.banned &&
+          request.resource.data.warnings == (request.resource.data.banned ? resource.data.warnings : 0) &&
+          (resource.data.role != 'owner' || afterOwnerStatus(id, !request.resource.data.banned))) ||
+        (self(id) && role('player') && applyWarning(id));
+      match /favorites/{idField} {
+        allow read, delete: if self(id) && role('player');
+        allow create: if self(id) && role('player') &&
+          request.resource.data.keys().hasOnly(['createdAt']) &&
+          request.resource.data.createdAt == request.time && availableField(idField);
+      }
+    }
+
+    function applyWarning(id) {
+      let change = request.resource.data;
+      let bookingId = change.lastWarning;
+      let oldBooking = get(bookingPath(bookingId)).data;
+      let newBooking = getAfter(bookingPath(bookingId)).data;
+      return change.diff(resource.data).affectedKeys().hasOnly(['warnings','banned','lastWarning']) &&
+        oldBooking.customerId == id && oldBooking.status == 'confirmed' &&
+        newBooking.status == 'cancelled' && newBooking.late == true &&
+        newBooking.updatedAt == request.time &&
+        change.warnings == resource.data.warnings + 1 &&
+        change.banned == (change.warnings >= 3);
+    }
+    match /ownerDirectory/{id} {
+      allow read: if active() && (resource.data.active == true || self(id) || admin());
+      allow create, update: if request.resource.data.keys().hasOnly(['active']) &&
+        getAfter(userPath(id)).data.role == 'owner' &&
+        request.resource.data.active == !getAfter(userPath(id)).data.banned &&
+        (admin() || (self(id) && !exists(userPath(id)) && request.resource.data.active == true));
+    }
+
+    function facilityShape(d) {
+      return d.keys().hasOnly(['ownerId','name','governorate','district','address','latitude',
+          'longitude','sports','amenities','sportCounts','sportChange']) &&
+        text(d.name, 1, 100) && text(d.governorate, 1, 80) && text(d.district, 1, 80) &&
+        text(d.address, 1, 250) && d.latitude is number && d.latitude >= -90 && d.latitude <= 90 &&
+        d.longitude is number && d.longitude >= -180 && d.longitude <= 180 &&
+        d.sports is list && d.sports.size() > 0 && d.sports.size() <= 2 &&
+        d.sports.hasOnly(['football','padel']) && d.sports.toSet().size() == d.sports.size() &&
+        sportCountsFit(d) && d.amenities is list && d.amenities.size() <= 16 &&
+        amenity(d.amenities,0) && amenity(d.amenities,1) && amenity(d.amenities,2) && amenity(d.amenities,3) &&
+        amenity(d.amenities,4) && amenity(d.amenities,5) && amenity(d.amenities,6) && amenity(d.amenities,7) &&
+        amenity(d.amenities,8) && amenity(d.amenities,9) && amenity(d.amenities,10) && amenity(d.amenities,11) &&
+        amenity(d.amenities,12) && amenity(d.amenities,13) && amenity(d.amenities,14) && amenity(d.amenities,15);
+    }
+    function amenity(list, i) { return list.size() <= i || text(list[i], 1, 70); }
+
+    function sportCountsFit(d) {
+      let counts = d.sportCounts;
+      return counts is map && counts.keys().hasOnly(['football','padel']) &&
+        counts.football is int && counts.football >= 0 && (counts.football == 0 || 'football' in d.sports) &&
+        counts.padel is int && counts.padel >= 0 && (counts.padel == 0 || 'padel' in d.sports);
+    }
+    function countSport(assigned, sport) { return assigned == sport ? 1 : 0; }
+    function sportDelta(old, next, from, to) {
+      return next.football == old.football - countSport(from,'football') + countSport(to,'football') &&
+        next.padel == old.padel - countSport(from,'padel') + countSport(to,'padel');
+    }
+    function fieldUpdatesFacility(id, facility, from, to) {
+      let before = get(facilityPath(facility)).data;
+      let after = getAfter(facilityPath(facility)).data;
+      return after.sportChange == id && sportDelta(before.sportCounts,after.sportCounts,from,to);
+    }
+    function belongsTo(field, facility, owner) {
+      return field.facilityId == facility && field.ownerId == owner;
+    }
+    function ownerChangesSportCounts(id, before, after) {
+      let path = fieldPath(after.sportChange);
+      let field = getAfter(path).data;
+      return belongsTo(field,id,before.ownerId) && field.status != 'removed' &&
+        (!exists(path) ? sportDelta(before.sportCounts,after.sportCounts,'',field.sport) :
+          ownerReassignsSport(get(path).data,field,before.sportCounts,after.sportCounts,id));
+    }
+    function ownerReassignsSport(old, next, before, after, id) {
+      return belongsTo(old,id,next.ownerId) && old.status != 'removed' && old.sport != next.sport &&
+        sportDelta(before,after,old.sport,next.sport);
+    }
+    function adminRemovesSportCount(id, before, after) {
+      let path = fieldPath(after.sportChange);
+      let field = get(path).data;
+      return belongsTo(field,id,before.ownerId) && field.status != 'removed' &&
+        getAfter(path).data.status == 'removed' && sportDelta(before.sportCounts,after.sportCounts,field.sport,'');
+    }
+    function facilityEdit(id, before, after) {
+      let changed = after.diff(before).affectedKeys();
+      return after.ownerId == before.ownerId && facilityShape(after) &&
+        ((owned(before) &&
+          (!changed.hasAny(['sportCounts','sportChange']) ||
+            (text(after.sportChange,1,128) && ownerChangesSportCounts(id,before,after)))) ||
+          (admin() && changed.hasOnly(['sportCounts','sportChange']) &&
+            text(after.sportChange,1,128) && adminRemovesSportCount(id,before,after)));
+    }
+    match /facilities/{id} {
+      allow read: if admin() || owned(resource.data) ||
+        (role('player') && ownerVisible(resource.data.ownerId));
+      allow create: if owned(request.resource.data) && facilityShape(request.resource.data) &&
+        request.resource.data.sportCounts == {'football':0,'padel':0} &&
+        request.resource.data.sportChange == '';
+      allow update: if facilityEdit(id,resource.data,request.resource.data);
+    }
+
+    function price(value) { return value is number && value > 0 && value <= 1000000; }
+    function validDeposit(d) {
+      return d == null || (d is map && d.keys().hasOnly(['amount','contact','instructions','minutes']) &&
+        price(d.amount) && text(d.contact, 1, 100) && text(d.instructions, 1, 1000) &&
+        d.minutes is int && d.minutes > 0 && d.minutes <= 525600);
+    }
+    function dayHours(hours, minutes) {
+      return hours == null || (hours is map && hours.keys().hasOnly(['open','close']) &&
+        hours.open is int && hours.close is int && hours.open >= 0 && hours.close <= 1440 &&
+        minutes > 0 && hours.close - hours.open >= minutes);
+    }
+    function photoAt(photos, i) {
+      return photos.size() <= i ||
+        (photos[i] is bytes && photos[i].size() <= 204800) ||
+        (photos[i] is string && photos[i] in ['assets/venues/district.jpg','assets/venues/glass.jpg',
+          'assets/venues/westside.jpg','assets/venues/baseline.jpg']);
+    }
+    function fieldShape(d) {
+      let venue = getAfter(facilityPath(d.facilityId)).data;
+      return venue.ownerId == d.ownerId && d.sport in venue.sports &&
+        (d.sport == 'football' && d.format in [5,7,11] || d.sport == 'padel' && d.format == null) &&
+        text(d.name, 1, 100) && text(d.rules, 0, 2000) && (d.price == null || price(d.price)) &&
+        validDeposit(d.deposit) && d.photos is list && d.photos.size() <= 3 &&
+        photoAt(d.photos,0) && photoAt(d.photos,1) && photoAt(d.photos,2) &&
+        d.minutes is int && d.minutes >= 0 && d.minutes <= 1440 && d.hours is list && d.hours.size() == 7 &&
+        dayHours(d.hours[0],d.minutes) && dayHours(d.hours[1],d.minutes) &&
+        dayHours(d.hours[2],d.minutes) && dayHours(d.hours[3],d.minutes) &&
+        dayHours(d.hours[4],d.minutes) && dayHours(d.hours[5],d.minutes) && dayHours(d.hours[6],d.minutes);
+    }
+    function publicField(d) { return d.status == 'active' && ownerVisible(d.ownerId); }
+    function availableField(id) { return publicField(get(fieldPath(id)).data); }
+    function ratingFieldChange(id) {
+      let d = request.resource.data;
+      let review = getAfter(ratingPath(d.lastRating)).data;
+      return d.diff(resource.data).affectedKeys().hasOnly(['ratingCount','ratingSum','lastRating']) &&
+        d.ratingCount == resource.data.ratingCount + 1 &&
+        d.ratingSum == resource.data.ratingSum + review.stars &&
+        review.fieldId == id && review.createdAt == request.time &&
+        get(bookingPath(d.lastRating)).data.customerId == uid();
+    }
+    match /fields/{id} {
+      allow read: if admin() || owned(resource.data) || (role('player') && publicField(resource.data));
+      allow create: if owned(request.resource.data) &&
+        request.resource.data.keys().hasOnly(['ownerId','facilityId','name','sport','format','price','deposit','rules',
+          'photos','status','minutes','hours','ratingCount','ratingSum']) &&
+        fieldShape(request.resource.data) && request.resource.data.status == 'active' &&
+        request.resource.data.ratingCount == 0 && request.resource.data.ratingSum == 0 &&
+        fieldUpdatesFacility(id,request.resource.data.facilityId,'',request.resource.data.sport);
+      allow update: if (owned(resource.data) && resource.data.status != 'removed' &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','sport','format','price','deposit','rules','photos','minutes','hours']) &&
+          fieldShape(request.resource.data) &&
+          (request.resource.data.sport == resource.data.sport ||
+            fieldUpdatesFacility(id,resource.data.facilityId,resource.data.sport,request.resource.data.sport))) ||
+        (owned(resource.data) && resource.data.status == 'active' &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) &&
+          request.resource.data.status == 'inactive') ||
+        (admin() && resource.data.status != 'removed' && resource.data.ratingCount >= 10 &&
+          resource.data.ratingSum < resource.data.ratingCount * 2 &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) &&
+          request.resource.data.status == 'removed' &&
+          fieldUpdatesFacility(id,resource.data.facilityId,resource.data.sport,'')) ||
+        (role('player') && ratingFieldChange(id));
+    }
+
+    // Cairo observes UTC+3 from the last Friday of April until the end of the
+    // last Thursday of October. Civil-day ledgers always anchor at UTC-03:00
+    // relative to the stored UTC civil date, so even a 25-hour day fits.
+    function lastFriday(year, month, days) {
+      let last = timestamp.date(year, month, days);
+      return last - duration.value((int(last.toMillis() / 86400000) + 6) % 7, 'd');
+    }
+    function cairo(t) {
+      let summer = t >= lastFriday(t.year(), 4, 30) - duration.value(2, 'h') &&
+        t < lastFriday(t.year(), 10, 31) - duration.value(3, 'h');
+      return t + duration.value(summer ? 3 : 2, 'h');
+    }
+    function slotKey(id, day) { return id + '_' + string(day.toMillis()); }
+    function validSlot(b, f) {
+      let local = cairo(b.start);
+      let day = local.date();
+      let weekday = (int(day.toMillis() / 86400000) + 3) % 7;
+      let hours = f.hours[weekday];
+      let opening = local.hours() * 60 + local.minutes();
+      let ending = int((cairo(b.end).toMillis() - day.toMillis()) / 60000);
+      let start = int((b.start.toMillis() - day.toMillis()) / 60000) + 180;
+      let minutes = ending - opening;
+      return b.start > request.time && b.start.seconds() == 0 && b.start.nanos() == 0 &&
+        b.end.seconds() == 0 && b.end.nanos() == 0 && f.minutes > 0 && hours != null &&
+        opening >= hours.open && ending <= hours.close &&
+        (opening - hours.open) % f.minutes == 0 && minutes > 0 && minutes % f.minutes == 0 &&
+        (b.kind != 'block' || minutes == f.minutes) &&
+        b.end == b.start + duration.value(minutes, 'm') &&
+        b.day == day && b.calendar == slotKey(b.fieldId, day) &&
+        b.from == start && b.to == start + minutes && b.from >= 0 && b.to <= 1500;
+    }
+    function termsMatch(b, f) {
+      let venue = get(facilityPath(f.facilityId)).data;
+      let count = (b.to - b.from) / f.minutes;
+      let customer = me();
+      return b.fieldName == f.name && b.sport == f.sport.lower() &&
+        b.format == (b.sport == 'padel' ? null : f.format) &&
+        b.price == f.price * count &&
+        (count == 1 ? !b.keys().hasAny(['slotMinutes','unitPrice']) :
+          b.get('slotMinutes', 0) == f.minutes && b.get('unitPrice', 0) == f.price) &&
+        b.deposit == f.deposit &&
+        b.location == venue.district + ', ' + venue.governorate + ' · ' + venue.address &&
+        b.customerName == customer.name && b.customerEmail == customer.email && b.customerPhone == customer.get('phone', '');
+    }
+    function ledgerWritten(id, calendar) {
+      return getAfter(calendarPath(calendar)).data.changedAt == request.time &&
+        getAfter(calendarPath(calendar)).data.bookingId == id;
+    }
+    function eventWritten(id, revision) {
+      return getAfter(eventPath(id, revision)).data.createdAt == request.time;
+    }
+    function futureDeposit(b, at) {
+      return b.deposit == null || at + duration.value(b.deposit.minutes, 'm') < b.start;
+    }
+    function enabledListing(f) {
+      let venue = get(facilityPath(f.facilityId)).data;
+      let sport = f.sport.lower();
+      return publicField(f) && price(f.price) && venue.ownerId == f.ownerId &&
+        sport in ['football','padel'] && venue.sports.size() >= 1 &&
+        (venue.sports[0].lower() == sport ||
+          (venue.sports.size() == 2 && venue.sports[1].lower() == sport));
+    }
+    function createBooking(id, b, f) {
+      return b.kind == 'booking' && role('player') && b.customerId == uid() &&
+        b.keys().hasOnly(['fieldId','ownerId','customerId','kind','status','start','end','day','calendar','from','to',
+          'revision','confirmedAt','updatedAt','fieldName','location','sport','format','price','deposit',
+          'customerName','customerEmail','customerPhone','rated','slotMinutes','unitPrice']) &&
+        b.rated == false && enabledListing(f) && termsMatch(b, f) &&
+        futureDeposit(b, request.time) && eventWritten(id, 0);
+    }
+    function createBlock(b, f) {
+      return b.kind == 'block' && role('owner') && uid() == f.ownerId && f.status == 'active' &&
+        b.customerId == '' &&
+        b.keys().hasOnly(['fieldId','ownerId','customerId','kind','status','start','end','day','calendar',
+          'from','to','revision','confirmedAt','updatedAt']);
+    }
+    function addReservation(id, b) {
+      let f = get(fieldPath(b.fieldId)).data;
+      return b.status == 'confirmed' && b.ownerId == f.ownerId &&
+        b.revision == 0 && b.confirmedAt == request.time && b.updatedAt == request.time &&
+        validSlot(b,f) && ledgerWritten(id,b.calendar) &&
+        (createBlock(b,f) || createBooking(id,b,f));
+    }
+    function reschedule(id, old, b) {
+      let f = get(fieldPath(old.fieldId)).data;
+      return role('player') && uid() == old.customerId && old.kind == 'booking' &&
+        old.status == 'confirmed' && b.status == 'confirmed' &&
+        old.start > request.time + duration.value(24,'h') && old.start != b.start &&
+        b.to - b.from == old.to - old.from &&
+        b.diff(old).affectedKeys().hasOnly(['start','end','day','calendar','from','to','revision','updatedAt']) &&
+        b.revision == old.revision + 1 && b.updatedAt == request.time &&
+        enabledListing(f) && validSlot(b,f) && futureDeposit(b,old.confirmedAt) &&
+        ledgerWritten(id,old.calendar) && ledgerWritten(id,b.calendar) && eventWritten(id,b.revision);
+    }
+    function earlyOrLate(id, old, b) {
+      let late = old.start <= request.time + duration.value(24,'h');
+      return role('player') && uid() == old.customerId && b.late == late &&
+        (!late || (getAfter(userPath(uid())).data.lastWarning == id &&
+          getAfter(userPath(uid())).data.warnings == me().warnings + 1));
+    }
+    function ownerCancellation(old, b) {
+      return owned(old) && b.late == false && old.deposit != null &&
+        old.confirmedAt + duration.value(old.deposit.minutes,'m') < request.time;
+    }
+    function cancelBooking(id, old, b) {
+      return old.status == 'confirmed' && b.status == 'cancelled' &&
+        b.revision == old.revision + 1 && b.updatedAt == request.time &&
+        b.diff(old).affectedKeys().hasOnly(['status','revision','updatedAt','late']) &&
+        ledgerWritten(id,old.calendar) &&
+        (old.kind == 'block' && owned(old) && !('late' in b) ||
+          old.kind == 'booking' && old.start > request.time &&
+            eventWritten(id,b.revision) && (earlyOrLate(id,old,b) || ownerCancellation(old,b)));
+    }
+    function attachRating(id, old, b) {
+      return role('player') && uid() == old.customerId && old.kind == 'booking' &&
+        old.status == 'confirmed' && old.end <= request.time && old.rated == false &&
+        b.rated == true && b.diff(old).affectedKeys().hasOnly(['rated']) &&
+        getAfter(ratingPath(id)).data.createdAt == request.time;
+    }
+    match /bookings/{id} {
+      allow read: if active() &&
+        (resource.data.customerId == uid() || resource.data.ownerId == uid());
+      allow create: if addReservation(id,request.resource.data);
+      allow update: if active() &&
+        (cancelBooking(id,resource.data,request.resource.data) ||
+         attachRating(id,resource.data,request.resource.data) ||
+         reschedule(id,resource.data,request.resource.data));
+    }
+
+    // One character per actual minute. A valid mutation proves both the old
+    // and new segment and preserves all characters outside the segment.
+    function zeros() { return '000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'; }
+    function splice(mask, a, b, chars) { return mask[0:a] + chars + mask[b:1500]; }
+    function clearPrevious(mask, before, id) {
+      return before != null && before.status == 'confirmed' && before.calendar == id &&
+        mask[before.from:before.to].matches(before.kind == 'block' ? '2+' : '1+')
+          ? splice(mask, before.from, before.to, zeros()[0:(before.to-before.from)])
+          : mask;
+    }
+    function putCurrent(mask, after, id) {
+      let section = mask[after.from:after.to];
+      let needle = section.replace('0',after.kind == 'block' ? '2' : '1');
+      return after.status == 'confirmed' && after.calendar == id && section.matches('0+')
+        ? splice(mask,after.from,after.to,needle) : mask;
+    }
+    function ledgerValid(id, prior, change) {
+      let booking = bookingPath(change.bookingId);
+      let before = exists(booking) ? get(booking).data : null;
+      let after = getAfter(booking).data;
+      let remove = before != null && before.status == 'confirmed' && before.calendar == id;
+      let insert = after.status == 'confirmed' && after.calendar == id;
+      let mask = clearPrevious(prior,before,id);
+      return after.updatedAt == request.time && (remove || insert) &&
+        change.keys().hasOnly(['day','mask','bookingId','changedAt']) &&
+        change.day == (insert ? after.day : before.day) && change.changedAt == request.time &&
+        change.mask == (insert ? putCurrent(mask,after,id) : mask) &&
+        (!remove || mask != prior) &&
+        (!insert || change.mask != mask);
+    }
+    match /calendars/{id} {
+      allow read: if active();
+      allow create: if active() && ledgerValid(id,zeros(),request.resource.data);
+      allow update: if active() && ledgerValid(id,resource.data.mask,request.resource.data);
+    }
+
+    function eventMatches(id, value) {
+      let b = getAfter(bookingPath(value.bookingId)).data;
+      let expected = b.status == 'cancelled' ? (b.late ? 'late' : 'cancelled') :
+         (b.revision == 0 ? 'confirmed' : 'rescheduled');
+      return id == value.bookingId + '_' + string(b.revision) && value.revision == b.revision &&
+        value.keys().hasOnly(['bookingId','revision','members','customerId','fieldName','start','type','createdAt']) &&
+        b.kind == 'booking' && b.updatedAt == request.time && value.createdAt == request.time &&
+        value.members == [b.customerId,b.ownerId] && uid() in value.members &&
+        value.customerId == b.customerId && value.fieldName == b.fieldName &&
+        value.start == b.start && value.type == expected;
+    }
+    match /bookingEvents/{id} {
+      allow read: if active() && uid() in resource.data.members;
+      allow create: if active() && eventMatches(id,request.resource.data);
+    }
+
+    function validRating(id, review) {
+      let b = get(bookingPath(id)).data;
+      let f = getAfter(fieldPath(review.fieldId)).data;
+      return role('player') && uid() == b.customerId && b.kind == 'booking' &&
+        b.rated == false && b.status == 'confirmed' && b.end <= request.time &&
+        review.keys().hasOnly(['fieldId','stars','comment','createdAt']) &&
+        review.fieldId == b.fieldId && review.stars is int && review.stars >= 1 && review.stars <= 5 &&
+        text(review.comment,0,280) && review.createdAt == request.time &&
+        getAfter(bookingPath(id)).data.rated == true && f.lastRating == id;
+    }
+    match /ratings/{id} {
+      allow read: if active();
+      allow create: if validRating(id,request.resource.data);
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

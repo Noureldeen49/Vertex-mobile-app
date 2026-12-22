@@ -1,0 +1,25 @@
+{
+  "project": "vertex-82993",
+  "run": "mxmidc2x",
+  "accountEmails": {
+    "player": "vertex-qa-player-mxmi73fe@example.test",
+    "owner": "vertex-qa-owner-mxmi8odc@example.test",
+    "admin": "vertex-qa-admin-mxmi8odc@example.test"
+  },
+  "testVenue": "vertex-qa-venue-mxmidc2x",
+  "testField": "vertex-qa-pitch-mxmidc2x",
+  "testFieldName": "VERTEX QA Pitch mxmidc2x",
+  "testBooking": "vertex-qa-booking-mxmidc2x",
+  "passed": [
+    "three verified sign-ins",
+    "owner create/edit",
+    "customer discovery",
+    "profile/favorite persistence",
+    "atomic booking",
+    "owner contact access",
+    "both inboxes",
+    "direct-write denial",
+    "admin ban and restore"
+  ],
+  "mailboxDeliveryTested": false
+}

@@ -1,0 +1,159 @@
+# ==============================================================================
+# VERTEX - Root .gitignore
+# Covers Flutter, Dart, Android/Gradle, Firebase, Node.js, Windows, IDEs,
+# sensitive credentials, local audit artifacts, and non-project course PDFs.
+#
+# NOTE: Public Firebase client configuration files are intentionally NOT ignored:
+#   - Mobile/lib/firebase_options.dart
+#   - Mobile/android/app/google-services.json
+# These contain public client identifiers (project ID, app ID, client API key)
+# required to build and connect the Flutter app. Access control is enforced by
+# Firebase Authentication and Mobile/firestore.rules.
+# Private credentials (service accounts, signing keys, passwords, .clixml) MUST
+# never be committed.
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# Flutter / Dart / Pub
+# ------------------------------------------------------------------------------
+**/.dart_tool/
+**/.packages
+**/.pub/
+**/.pub-cache/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/doc/api/
+**/coverage/
+**/build/
+**/ios/Flutter/.last_build_id
+**/ios/Pods/
+**/ios/.symlinks/
+**/macos/Flutter/ephemeral/
+**/windows/flutter/ephemeral/
+**/linux/flutter/ephemeral/
+**/.widget_preview/
+**/app.*.symbols
+**/app.*.map.json
+*.dart_tool
+
+# ------------------------------------------------------------------------------
+# Android / Gradle / Signing Keys (Private Credentials)
+# ------------------------------------------------------------------------------
+**/.gradle/
+**/.kotlin/
+**/android/local.properties
+**/android/key.properties
+**/android/captures/
+**/android/.cxx/
+**/android/app/debug/
+**/android/app/profile/
+**/android/app/release/
+**/GeneratedPluginRegistrant.java
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.mobileprovision
+
+# ------------------------------------------------------------------------------
+# Firebase / Backend / Emulators / Debug Logs
+# ------------------------------------------------------------------------------
+**/.firebase/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+pubsub-debug.log*
+emulator-data/
+**/serviceAccount*.json
+**/service-account*.json
+**/firebase-adminsdk*.json
+**/*-adminsdk-*.json
+**/google-application-credentials*.json
+**/credentials.json
+**/firebase-export-*/
+
+# ------------------------------------------------------------------------------
+# Node.js
+# ------------------------------------------------------------------------------
+**/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.npm/
+.eslintcache
+
+# ------------------------------------------------------------------------------
+# Secrets, Environment Files & Sensitive Test Data
+# ------------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.csr
+*.clixml
+*.secret
+**/secrets/
+**/*password*
+**/*credential*
+
+# ------------------------------------------------------------------------------
+# Local Scratch, Audits & Temporary Files
+# ------------------------------------------------------------------------------
+Mobile/.local/
+**/__pycache__/
+*.py[cod]
+*.class
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# ------------------------------------------------------------------------------
+# IDEs & Editors
+# ------------------------------------------------------------------------------
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# ------------------------------------------------------------------------------
+# Windows & macOS OS Artifacts
+# ------------------------------------------------------------------------------
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+desktop.ini
+$RECYCLE.BIN/
+*.lnk
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.stackdump
+.DS_Store
+AppleDouble
+._*
+
+# ------------------------------------------------------------------------------
+# Non-Project Third-Party Course Materials (kept locally on disk)
+# ------------------------------------------------------------------------------
+Mobile_Lectures/

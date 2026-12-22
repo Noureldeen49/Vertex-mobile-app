@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "7321232249",
+    "project_id": "vertex-82993",
+    "storage_bucket": "vertex-82993.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:7321232249:android:8a8f28d9bc0e34878205a8",
+        "android_client_info": {
+          "package_name": "com.vertex.vertex"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBS2I5DmU-pDa7t_BI0OUjO7ARzNF5KJgY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

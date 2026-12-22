@@ -1,0 +1,36 @@
+{
+  "project": "vertex-82993",
+  "firebaseDefaultBucket": null,
+  "counts": {
+    "users": 1
+  },
+  "auth": [
+    {
+      "id": "tWFUmHOhPDfez8pL5YdZ7ICOaP42",
+      "kind": "intended-admin",
+      "verified": true,
+      "disabled": false
+    }
+  ],
+  "proposedCleanup": {
+    "authIds": [],
+    "documentPaths": []
+  },
+  "heldForOwnerClassification": {
+    "authIds": [],
+    "documentPaths": []
+  },
+  "preservedAdminUid": "tWFUmHOhPDfez8pL5YdZ7ICOaP42",
+  "documents": [
+    {
+      "path": "users/tWFUmHOhPDfez8pL5YdZ7ICOaP42",
+      "missing": false,
+      "updateTime": "2026-12-14T13:50:33.067146Z",
+      "data": {
+        "warnings": 0,
+        "banned": false,
+        "role": "admin"
+      }
+    }
+  ]
+}

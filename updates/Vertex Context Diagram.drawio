@@ -1,0 +1,154 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" compressed="false">
+  <diagram id="vertex-context" name="Context Diagram">
+    <mxGraphModel dx="4548" dy="2700" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="2080" pageHeight="1080" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="system" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#999999;strokeWidth=2.4;strokeOpacity=100;fontSize=22;fontStyle=1;align=center;verticalAlign=middle;fontSize=32;strokeWidth=3;" value="Vertex&lt;br&gt;Sports Field&lt;br&gt;Booking System" vertex="1">
+          <mxGeometry height="620" width="620" x="730" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="customer" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#999999;strokeWidth=2.4;strokeOpacity=100;fontSize=22;fontStyle=1;align=center;verticalAlign=middle;" value="Customer" vertex="1">
+          <mxGeometry height="284" width="210" x="65" y="253" as="geometry" />
+        </mxCell>
+        <mxCell id="owner" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#999999;strokeWidth=2.4;strokeOpacity=100;fontSize=22;fontStyle=1;align=center;verticalAlign=middle;" value="Field Owner" vertex="1">
+          <mxGeometry height="244" width="210" x="65" y="553" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-1" edge="1" parent="1" source="customer" style="edgeStyle=none;rounded=0;html=1;strokeColor=#FFFFFF;strokeWidth=1.7;strokeOpacity=100;startArrow=none;endArrow=block;endFill=1;endSize=8;fontSize=17;labelBackgroundColor=none;labelBorderColor=none;textOpacity=100;exitX=1;exitY=0.0422535;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.2692083;entryY=0.0564516;entryDx=0;entryDy=0;entryPerimeter=0;" target="system" value="Login, password reset, logout &amp; profile requests">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-2" edge="1" parent="1" source="system" style="edgeStyle=none;rounded=0;html=1;strokeColor=#22C55E;strokeWidth=1.7;strokeOpacity=100;startArrow=none;endArrow=block;endFill=1;endSize=8;fontSize=17;labelBackgroundColor=none;labelBorderColor=none;textOpacity=100;exitX=0.1815629;exitY=0.1145161;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.1690141;entryDx=0;entryDy=0;entryPerimeter=0;" target="customer" value="Account access results &amp; profile information">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-3" edge="1" parent="1" source="customer" style="edgeStyle=none;rounded=0;html=1;strokeColor=#FFFFFF;strokeWidth=1.7;strokeOpacity=100;startArrow=none;endArrow=block;endFill=1;endSize=8;fontSize=17;labelBackgroundColor=none;labelBorderColor=none;textOpacity=100;exitX=1;exitY=0.2957746;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.1221157;entryY=0.1725806;entryDx=0;entryDy=0;entryPerimeter=0;" target="system" value="Search name/filters, field, favorites &amp; map requests">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-4" edge="1" parent="1" source="system" style="edgeStyle=none;rounded=0;html=1;strokeColor=#22C55E;strokeWidth=1.7;strokeOpacity=100;startArrow=none;endArrow=block;endFill=1;endSize=8;fontSize=17;labelBackgroundColor=none;labelBorderColor=none;textOpacity=100;exitX=0.0787543;exitY=0.2306452;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.4225352;entryDx=0;entryDy=0;entryPerimeter=0;" target="customer" value="Search results, field details, slots &amp; favorites">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-5" edge="1" parent="1" source="customer" style="edgeStyle=none;rounded=0;html=1;strokeColor=#FFFFFF;strokeWidth=1.7;strokeOpacity=100;startArrow=none;endArrow=block;endFill=1;endSize=8;fontSize=17;labelBackgroundColor=none;labelBorderColor=none;textOpacity=100;exitX=1;exitY=0.5492958;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0468373;entryY=0.2887097;entryDx=0;entryDy=0;entryPerimeter=0;" target="system" value="Booking, rescheduling, cancellation &amp; history requests">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-6" edge="1" parent="1" source="system" style="edgeStyle=none;rounded=0;html=1;strokeColor=#22C55E;strokeWidth=1.7;strokeOpacity=100;startArrow=none;endArrow=block;endFill=1;endSize=8;fontSize=15;labelBackgroundColor=none;labelBorderColor=none;textOpacity=100;exitX=0.0240569;exitY=0.3467742;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.6760563;entryDx=0;entryDy=0;entryPerimeter=0;" target="customer" value="Bookings, booking results, deposit terms,&lt;br&gt;reservation notifications &amp; warnings">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-19" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-7" edge="1" parent="1" source="customer" style="edgeStyle=none;rounded=0;html=1;strokeColor=#FFFFFF;strokeWidth=1.7;strokeOpacity=100;startArrow=none;endArrow=block;endFill=1;endSize=8;fontSize=17;labelBackgroundColor=none;labelBorderColor=none;textOpacity=100;exitX=1;exitY=0.8028169;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0091392;entryY=0.4048387;entryDx=0;entryDy=0;entryPerimeter=0;" target="system" value="Completed-booking ratings">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-8" edge="1" parent="1" source="owner" style="edgeStyle=none;rounded=0;html=1;strokeColor=#FFFFFF;strokeWidth=1.7;strokeOpacity=100;startArrow=none;endArrow=block;endFill=1;endSize=8;fontSize=17;labelBackgroundColor=none;labelBorderColor=none;textOpacity=100;exitX=1.0000000;exitY=0.0901639;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0031970;entryY=0.5564516;entryDx=0;entryDy=0;entryPerimeter=0;" target="system" value="Login, password reset, logout &amp; profile requests">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-9" edge="1" parent="1" source="system" style="edgeStyle=none;rounded=0;html=1;strokeColor=#22C55E;strokeWidth=1.7;strokeOpacity=100;startArrow=none;endArrow=block;endFill=1;endSize=8;fontSize=17;labelBackgroundColor=none;labelBorderColor=none;textOpacity=100;exitX=0.0148538;exitY=0.6209677;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0000000;entryY=0.2540984;entryDx=0;entryDy=0;entryPerimeter=0;" target="owner" value="Account access results &amp; profile information">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-10" edge="1" parent="1" source="owner" style="edgeStyle=none;rounded=0;html=1;strokeColor=#FFFFFF;strokeWidth=1.7;strokeOpacity=100;startArrow=none;endArrow=block;endFill=1;endSize=8;fontSize=17;labelBackgroundColor=none;labelBorderColor=none;textOpacity=100;exitX=1.0000000;exitY=0.4180328;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0356771;entryY=0.6854839;entryDx=0;entryDy=0;entryPerimeter=0;" target="system" value="Facility &amp; field details, photos, rules &amp; status updates">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-11" edge="1" parent="1" source="owner" style="edgeStyle=none;rounded=0;html=1;strokeColor=#FFFFFF;strokeWidth=1.7;strokeOpacity=100;startArrow=none;endArrow=block;endFill=1;endSize=8;fontSize=17;labelBackgroundColor=none;labelBorderColor=none;textOpacity=100;exitX=1.0000000;exitY=0.5819672;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0669873;entryY=0.7500000;entryDx=0;entryDy=0;entryPerimeter=0;" target="system" value="Prices, schedules, slot controls &amp; deposit terms">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-12" edge="1" parent="1" source="owner" style="edgeStyle=none;rounded=0;html=1;strokeColor=#FFFFFF;strokeWidth=1.7;strokeOpacity=100;startArrow=none;endArrow=block;endFill=1;endSize=8;fontSize=17;labelBackgroundColor=none;labelBorderColor=none;textOpacity=100;exitX=1.0000000;exitY=0.7459016;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.1113104;entryY=0.8145161;entryDx=0;entryDy=0;entryPerimeter=0;" target="system" value="Reservation queries &amp; unpaid cancellation requests">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-13" edge="1" parent="1" source="system" style="edgeStyle=none;rounded=0;html=1;strokeColor=#22C55E;strokeWidth=1.7;strokeOpacity=100;startArrow=none;endArrow=block;endFill=1;endSize=8;fontSize=15;labelBackgroundColor=none;labelBorderColor=none;textOpacity=100;exitX=0.1739102;exitY=0.8790323;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0000000;entryY=0.9098361;entryDx=0;entryDy=0;entryPerimeter=0;" target="owner" value="Field records, reservations, customer contacts&lt;br&gt;&amp; reservation notifications">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-19" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-14" edge="1" parent="1" source="CLbrgiiWSm6LeSCJj6Yk-1" style="edgeStyle=none;rounded=0;html=1;strokeColor=#FFFFFF;strokeWidth=1.7;strokeOpacity=100;startArrow=none;endArrow=block;endFill=1;endSize=8;fontSize=17;labelBackgroundColor=none;labelBorderColor=none;textOpacity=100;entryX=0.426;entryY=0.01;entryDx=0;entryDy=0;exitX=0.25;exitY=1;exitDx=0;exitDy=0;labelAutoRotate=1;entryPerimeter=0;" target="system" value="Registration details &amp; selected role">
+          <mxGeometry relative="1" x="-0.0124" y="18" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+            <mxPoint x="1039.9999999999995" y="5" as="sourcePoint" />
+            <mxPoint x="1040" y="232.99999999999977" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-15" edge="1" parent="1" source="system" style="edgeStyle=none;rounded=0;html=1;strokeColor=#22C55E;strokeWidth=1.7;strokeOpacity=100;startArrow=none;endArrow=block;endFill=1;endSize=8;fontSize=17;labelBackgroundColor=none;labelBorderColor=none;textOpacity=100;labelAutoRotate=1;exitX=0.556;exitY=0.005;exitDx=0;exitDy=0;exitPerimeter=0;" value="Registration result">
+          <mxGeometry relative="1" x="0.0917" y="-20" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="1071.47" y="-63.67" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-16" edge="1" parent="1" style="edgeStyle=none;rounded=0;html=1;strokeColor=#FFFFFF;strokeWidth=1.7;strokeOpacity=100;startArrow=none;endArrow=block;endFill=1;endSize=8;fontSize=17;labelBackgroundColor=none;labelBorderColor=none;textOpacity=100;exitX=0.0000000;exitY=0.1385542;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.9375697;entryY=0.2580645;entryDx=0;entryDy=0;entryPerimeter=0;" target="system" value="Login, password reset, logout &amp; profile requests">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-14" as="offset" />
+            <mxPoint x="1797" y="384.9999972000003" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-17" edge="1" parent="1" source="system" style="edgeStyle=none;rounded=0;html=1;strokeColor=#22C55E;strokeWidth=1.7;strokeOpacity=100;startArrow=none;endArrow=block;endFill=1;endSize=8;fontSize=17;labelBackgroundColor=none;labelBorderColor=none;textOpacity=100;exitX=0.9674638;exitY=0.3225806;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000000;entryY=0.3795181;entryDx=0;entryDy=0;entryPerimeter=0;" value="Account access results &amp; profile information">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-14" as="offset" />
+            <mxPoint x="1797" y="425.00000460000024" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-18" edge="1" parent="1" style="edgeStyle=none;rounded=0;html=1;strokeColor=#FFFFFF;strokeWidth=1.7;strokeOpacity=100;startArrow=none;endArrow=block;endFill=1;endSize=8;fontSize=17;labelBackgroundColor=none;labelBorderColor=none;textOpacity=100;exitX=0.0000000;exitY=0.6204819;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.9870861;entryY=0.3870968;entryDx=0;entryDy=0;entryPerimeter=0;" target="system" value="User/field queries, ban, unban &amp; removal requests">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-14" as="offset" />
+            <mxPoint x="1797" y="464.9999954000002" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-19" edge="1" parent="1" source="system" style="edgeStyle=none;rounded=0;html=1;strokeColor=#22C55E;strokeWidth=1.7;strokeOpacity=100;startArrow=none;endArrow=block;endFill=1;endSize=8;fontSize=17;labelBackgroundColor=none;labelBorderColor=none;textOpacity=100;exitX=0.9976532;exitY=0.4516129;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000000;entryY=0.8614458;entryDx=0;entryDy=0;entryPerimeter=0;" value="User records, fields, ratings &amp; action results">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-14" as="offset" />
+            <mxPoint x="1797" y="505.00000279999995" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-20" edge="1" parent="1" source="system" style="edgeStyle=none;rounded=0;html=1;strokeColor=#22C55E;strokeWidth=1.7;strokeOpacity=100;startArrow=none;endArrow=block;endFill=1;endSize=8;fontSize=17;labelBackgroundColor=none;labelBorderColor=none;textOpacity=100;exitX=1;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="CLbrgiiWSm6LeSCJj6Yk-5" value="Recipient, password reset link / ban or unban email">
+          <mxGeometry relative="1" x="0.0646" as="geometry">
+            <mxPoint y="-14" as="offset" />
+            <Array as="points" />
+            <mxPoint x="1805" y="653" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-21" edge="1" parent="1" style="edgeStyle=none;rounded=0;html=1;strokeColor=#FFFFFF;strokeWidth=1.7;strokeOpacity=100;startArrow=none;endArrow=block;endFill=1;endSize=8;fontSize=17;labelBackgroundColor=none;labelBorderColor=none;textOpacity=100;exitX=0.8298022;exitY=0.8758065;exitDx=0;exitDy=0;exitPerimeter=0;labelAutoRotate=1;" value="Selected field location">
+          <mxGeometry relative="1" x="-0.0149" y="12" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="1034.9973639999994" y="850.0000299999997" as="sourcePoint" />
+            <mxPoint x="1035" y="1101.5" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-22" edge="1" parent="1" source="system" style="edgeStyle=none;rounded=0;html=1;strokeColor=#22C55E;strokeWidth=1.7;strokeOpacity=100;startArrow=none;endArrow=block;endFill=1;endSize=8;fontSize=17;labelBackgroundColor=none;labelBorderColor=none;textOpacity=100;exitX=0.0013781;exitY=0.4629032;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.9295775;entryDx=0;entryDy=0;entryPerimeter=0;" target="customer" value="Rating result">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="CLbrgiiWSm6LeSCJj6Yk-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#999999;strokeWidth=2.4;strokeOpacity=100;fontSize=22;fontStyle=1;align=center;verticalAlign=middle;" value="New User" vertex="1">
+          <mxGeometry height="284" width="210" x="938" y="-353" as="geometry" />
+        </mxCell>
+        <mxCell id="CLbrgiiWSm6LeSCJj6Yk-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#999999;strokeWidth=2.4;strokeOpacity=100;fontSize=22;fontStyle=1;align=center;verticalAlign=middle;" value="Admin" vertex="1">
+          <mxGeometry height="284" width="210" x="1796" y="263" as="geometry" />
+        </mxCell>
+        <mxCell id="CLbrgiiWSm6LeSCJj6Yk-5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#999999;strokeWidth=2.4;strokeOpacity=100;fontSize=22;fontStyle=1;align=center;verticalAlign=middle;" value="External Email&lt;br&gt;Service" vertex="1">
+          <mxGeometry height="284" width="210" x="1796" y="616" as="geometry" />
+        </mxCell>
+        <mxCell id="CLbrgiiWSm6LeSCJj6Yk-8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#999999;strokeWidth=2.4;strokeOpacity=100;fontSize=22;fontStyle=1;align=center;verticalAlign=middle;" value="External&lt;br&gt;Navigation App" vertex="1">
+          <mxGeometry height="284" width="210" x="938" y="1103" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

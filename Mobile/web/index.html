@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="utf-8">
+  <meta name="description" content="Book football pitches and padel courts across Egypt.">
+  <meta name="theme-color" content="#146442">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="VERTEX">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+  <title>VERTEX · Sports Field Booking</title>
+  <style>
+    body { margin: 0; background: #FFFFFF; }
+    #launch { height: 100vh; display: grid; place-content: center; }
+    #launch img { width: 160px; height: 45px; }
+  </style>
+</head>
+<body>
+  <div id="launch" role="status" aria-label="Loading VERTEX"><img src="icons/vertex-lockup.png" alt=""></div>
+  <script>
+    window.addEventListener('flutter-first-frame', () => document.getElementById('launch').remove(), { once: true });
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

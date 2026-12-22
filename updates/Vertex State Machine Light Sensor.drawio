@@ -1,0 +1,242 @@
+<mxfile host="Electron" compressed="false">
+  <diagram id="vertex-light-sensor" name="Smart Field Lighting Controller">
+    <mxGraphModel dx="1801" dy="940" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1880" pageHeight="1040" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;labelBackgroundColor=none;labelBorderColor=none;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=27;fontStyle=1;connectable=0;" value="Vertex — Smart Field Lighting Controller" vertex="1">
+          <mxGeometry height="42" width="1180" x="350" y="8" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;labelBackgroundColor=none;labelBorderColor=none;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=17;connectable=0;" value="Hardware State Machine Diagram" vertex="1">
+          <mxGeometry height="26" width="980" x="450" y="49" as="geometry" />
+        </mxCell>
+        <mxCell id="powered" parent="1" style="rounded=1;arcSize=9;html=1;fillColor=none;strokeColor=#999999;strokeWidth=1.8;strokeOpacity=100;" value="" vertex="1">
+          <mxGeometry height="810" width="1550" x="105" y="105" as="geometry" />
+        </mxCell>
+        <mxCell id="powered_title" parent="powered" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;labelBackgroundColor=none;labelBorderColor=none;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=20;fontStyle=1;connectable=0;connectable=0;" value="Powered On" vertex="1">
+          <mxGeometry height="32" width="1522" x="39" y="6" as="geometry" />
+        </mxCell>
+        <mxCell id="normal" parent="powered" style="rounded=1;arcSize=9;html=1;fillColor=none;strokeColor=#999999;strokeWidth=1.8;strokeOpacity=100;" value="" vertex="1">
+          <mxGeometry height="630" width="1490" x="30" y="48" as="geometry" />
+        </mxCell>
+        <mxCell id="normal_title" parent="normal" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;labelBackgroundColor=none;labelBorderColor=none;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=20;fontStyle=1;connectable=0;connectable=0;" value="Normal Operation" vertex="1">
+          <mxGeometry height="32" width="1462" x="25" y="16" as="geometry" />
+        </mxCell>
+        <mxCell id="active" parent="normal" style="rounded=1;arcSize=9;html=1;fillColor=none;strokeColor=#999999;strokeWidth=1.8;strokeOpacity=100;" value="" vertex="1">
+          <mxGeometry height="555" width="860" x="600" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="active_title" parent="active" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;labelBackgroundColor=none;labelBorderColor=none;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=20;fontStyle=1;connectable=0;connectable=0;" value="Active Booking" vertex="1">
+          <mxGeometry height="32" width="832" x="19" y="16" as="geometry" />
+        </mxCell>
+        <mxCell id="day" parent="active" style="rounded=1;arcSize=14;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#999999;strokeWidth=2;strokeOpacity=100;" value="" vertex="1">
+          <mxGeometry height="96" width="250" x="315" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="day_name" parent="day" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;labelBackgroundColor=none;labelBorderColor=none;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=20;fontStyle=1;connectable=0;connectable=0;" value="Daylight" vertex="1">
+          <mxGeometry height="32" width="250" as="geometry" />
+        </mxCell>
+        <mxCell id="day_action" parent="day" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;labelBackgroundColor=none;labelBorderColor=none;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=15;connectable=0;connectable=0;" value="do / Keep lights off (0%)" vertex="1">
+          <mxGeometry height="58" width="240" x="5" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="day_divider" edge="1" parent="day" style="edgeStyle=none;html=1;strokeColor=#999999;strokeWidth=1.5;endArrow=none;startArrow=none;connectable=0;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="32" as="sourcePoint" />
+            <mxPoint x="250" y="32" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="half" parent="active" style="rounded=1;arcSize=14;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#999999;strokeWidth=2;strokeOpacity=100;" value="" vertex="1">
+          <mxGeometry height="96" width="250" x="315" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="half_name" parent="half" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;labelBackgroundColor=none;labelBorderColor=none;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=20;fontStyle=1;connectable=0;connectable=0;" value="Half Power" vertex="1">
+          <mxGeometry height="32" width="250" as="geometry" />
+        </mxCell>
+        <mxCell id="half_action" parent="half" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;labelBackgroundColor=none;labelBorderColor=none;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=15;connectable=0;connectable=0;" value="do / Operate at 50% brightness" vertex="1">
+          <mxGeometry height="58" width="240" x="5" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="half_divider" edge="1" parent="half" style="edgeStyle=none;html=1;strokeColor=#999999;strokeWidth=1.5;endArrow=none;startArrow=none;connectable=0;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="32" as="sourcePoint" />
+            <mxPoint x="250" y="32" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="full" parent="active" style="rounded=1;arcSize=14;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#999999;strokeWidth=2;strokeOpacity=100;" value="" vertex="1">
+          <mxGeometry height="96" width="250" x="315" y="385" as="geometry" />
+        </mxCell>
+        <mxCell id="full_name" parent="full" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;labelBackgroundColor=none;labelBorderColor=none;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=20;fontStyle=1;connectable=0;connectable=0;" value="Full Power" vertex="1">
+          <mxGeometry height="32" width="250" as="geometry" />
+        </mxCell>
+        <mxCell id="full_action" parent="full" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;labelBackgroundColor=none;labelBorderColor=none;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=15;connectable=0;connectable=0;" value="do / Operate at 100% brightness" vertex="1">
+          <mxGeometry height="58" width="240" x="5" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="full_divider" edge="1" parent="full" style="edgeStyle=none;html=1;strokeColor=#999999;strokeWidth=1.5;endArrow=none;startArrow=none;connectable=0;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="32" as="sourcePoint" />
+            <mxPoint x="250" y="32" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="idle" parent="normal" style="rounded=1;arcSize=14;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#999999;strokeWidth=2;strokeOpacity=100;" value="" vertex="1">
+          <mxGeometry height="96" width="250" x="75" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="idle_name" parent="idle" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;labelBackgroundColor=none;labelBorderColor=none;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=20;fontStyle=1;connectable=0;connectable=0;" value="Idle" vertex="1">
+          <mxGeometry height="32" width="250" as="geometry" />
+        </mxCell>
+        <mxCell id="idle_action" parent="idle" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;labelBackgroundColor=none;labelBorderColor=none;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=15;connectable=0;connectable=0;" value="do / Keep lights off;&lt;br&gt;monitor booking schedule" vertex="1">
+          <mxGeometry height="58" width="240" x="5" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="idle_divider" edge="1" parent="idle" style="edgeStyle=none;html=1;strokeColor=#999999;strokeWidth=1.5;endArrow=none;startArrow=none;connectable=0;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="32" as="sourcePoint" />
+            <mxPoint x="250" y="32" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="waiting" parent="normal" style="rounded=1;arcSize=14;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#999999;strokeWidth=2;strokeOpacity=100;" value="" vertex="1">
+          <mxGeometry height="96" width="250" x="75" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="waiting_name" parent="waiting" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;labelBackgroundColor=none;labelBorderColor=none;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=20;fontStyle=1;connectable=0;connectable=0;" value="Waiting" vertex="1">
+          <mxGeometry height="32" width="250" as="geometry" />
+        </mxCell>
+        <mxCell id="waiting_action" parent="waiting" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;labelBackgroundColor=none;labelBorderColor=none;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=15;connectable=0;connectable=0;" value="do / Keep lights off;&lt;br&gt;check booking and light level" vertex="1">
+          <mxGeometry height="58" width="240" x="5" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="waiting_divider" edge="1" parent="waiting" style="edgeStyle=none;html=1;strokeColor=#999999;strokeWidth=1.5;endArrow=none;startArrow=none;connectable=0;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="32" as="sourcePoint" />
+            <mxPoint x="250" y="32" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fault" parent="powered" style="rounded=1;arcSize=14;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#999999;strokeWidth=2;strokeOpacity=100;" value="" vertex="1">
+          <mxGeometry height="96" width="250" x="560" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="fault_name" parent="fault" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;labelBackgroundColor=none;labelBorderColor=none;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=20;fontStyle=1;connectable=0;connectable=0;" value="Fault" vertex="1">
+          <mxGeometry height="32" width="250" as="geometry" />
+        </mxCell>
+        <mxCell id="fault_action" parent="fault" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;labelBackgroundColor=none;labelBorderColor=none;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=15;connectable=0;connectable=0;" value="do / Disable lighting output" vertex="1">
+          <mxGeometry height="58" width="240" x="5" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="fault_divider" edge="1" parent="fault" style="edgeStyle=none;html=1;strokeColor=#999999;strokeWidth=1.5;endArrow=none;startArrow=none;connectable=0;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="32" as="sourcePoint" />
+            <mxPoint x="250" y="32" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="start" parent="1" style="ellipse;html=1;aspect=fixed;fillColor=#999999;strokeColor=#999999;strokeWidth=1.5;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="32" y="257" as="geometry" />
+        </mxCell>
+        <mxCell id="end" parent="1" style="ellipse;html=1;aspect=fixed;fillColor=none;strokeColor=#999999;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="32" width="32" x="1770" y="830" as="geometry" />
+        </mxCell>
+        <mxCell id="end_dot" parent="end" style="ellipse;html=1;aspect=fixed;fillColor=#999999;strokeColor=#999999;connectable=0;" value="" vertex="1">
+          <mxGeometry height="16" width="16" x="8" y="8" as="geometry" />
+        </mxCell>
+        <mxCell id="initial" edge="1" parent="1" source="start" style="edgeStyle=none;rounded=0;html=1;strokeColor=#999999;strokeWidth=1.8;strokeOpacity=100;endArrow=block;endFill=1;endSize=8;startArrow=none;fontSize=15;fontFamily=Arial;labelBackgroundColor=none;labelBorderColor=none;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.48;entryPerimeter=0;" target="idle" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="detected" edge="1" parent="1" source="idle" style="edgeStyle=none;rounded=0;html=1;strokeColor=#999999;strokeWidth=1.8;strokeOpacity=100;endArrow=block;endFill=1;endSize=8;startArrow=none;fontSize=15;fontFamily=Arial;labelBackgroundColor=none;labelBorderColor=none;exitX=0.27;exitY=1;exitPerimeter=0;entryX=0.27;entryY=0;entryPerimeter=0;" target="waiting" value="Booking found&lt;br&gt;[active or future]">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-77" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="empty" edge="1" parent="1" source="waiting" style="edgeStyle=none;rounded=0;html=1;strokeColor=#999999;strokeWidth=1.8;strokeOpacity=100;endArrow=block;endFill=1;endSize=8;startArrow=none;fontSize=15;fontFamily=Arial;labelBackgroundColor=none;labelBorderColor=none;exitX=0.75;exitY=0;exitPerimeter=0;entryX=0.75;entryY=1;entryPerimeter=0;" target="idle" value="Schedule checked&lt;br&gt;[no active or&lt;br&gt;future booking]">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="78" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="active_day" edge="1" parent="1" source="waiting" style="edgeStyle=none;rounded=0;html=1;strokeColor=#999999;strokeWidth=1.8;strokeOpacity=100;endArrow=block;endFill=1;endSize=8;startArrow=none;fontSize=15;fontFamily=Arial;labelBackgroundColor=none;labelBorderColor=none;exitX=1;exitY=0.18;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" target="day" value="Booking active [daylight]">
+          <mxGeometry relative="1" x="0.73" as="geometry">
+            <mxPoint y="-22" as="offset" />
+            <Array as="points">
+              <mxPoint x="555" y="420.28" />
+              <mxPoint x="555" y="296" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="active_half" edge="1" parent="1" source="waiting" style="edgeStyle=none;rounded=0;html=1;strokeColor=#999999;strokeWidth=1.8;strokeOpacity=100;endArrow=block;endFill=1;endSize=8;startArrow=none;fontSize=15;fontFamily=Arial;labelBackgroundColor=none;labelBorderColor=none;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.4;entryPerimeter=0;" target="half" value="Booking active [twilight]">
+          <mxGeometry relative="1" x="0.65" as="geometry">
+            <mxPoint y="-22" as="offset" />
+            <Array as="points">
+              <mxPoint x="590" y="451" />
+              <mxPoint x="590" y="451.4" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="active_full" edge="1" parent="1" source="waiting" style="edgeStyle=none;rounded=0;html=1;strokeColor=#999999;strokeWidth=1.8;strokeOpacity=100;endArrow=block;endFill=1;endSize=8;startArrow=none;fontSize=15;fontFamily=Arial;labelBackgroundColor=none;labelBorderColor=none;exitX=1;exitY=0.82;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" target="full" value="Booking active [darkness]">
+          <mxGeometry relative="1" x="0.72" as="geometry">
+            <mxPoint y="-22" as="offset" />
+            <Array as="points">
+              <mxPoint x="555" y="481.72" />
+              <mxPoint x="555" y="626" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="day_half" edge="1" parent="1" source="day" style="edgeStyle=none;rounded=0;html=1;strokeColor=#999999;strokeWidth=1.8;strokeOpacity=100;endArrow=block;endFill=1;endSize=8;startArrow=none;fontSize=15;fontFamily=Arial;labelBackgroundColor=none;labelBorderColor=none;exitX=0.22;exitY=1;exitPerimeter=0;entryX=0.22;entryY=0;entryPerimeter=0;" target="half" value="Twilight detected">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-72" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="half_day" edge="1" parent="1" source="half" style="edgeStyle=none;rounded=0;html=1;strokeColor=#999999;strokeWidth=1.8;strokeOpacity=100;endArrow=block;endFill=1;endSize=8;startArrow=none;fontSize=15;fontFamily=Arial;labelBackgroundColor=none;labelBorderColor=none;exitX=0.72;exitY=0;exitPerimeter=0;entryX=0.72;entryY=1;entryPerimeter=0;" target="day" value="Daylight detected">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="76" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="half_full" edge="1" parent="1" source="half" style="edgeStyle=none;rounded=0;html=1;strokeColor=#999999;strokeWidth=1.8;strokeOpacity=100;endArrow=block;endFill=1;endSize=8;startArrow=none;fontSize=15;fontFamily=Arial;labelBackgroundColor=none;labelBorderColor=none;exitX=0.22;exitY=1;exitPerimeter=0;entryX=0.22;entryY=0;entryPerimeter=0;" target="full" value="Darkness detected">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-78" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="full_half" edge="1" parent="1" source="full" style="edgeStyle=none;rounded=0;html=1;strokeColor=#999999;strokeWidth=1.8;strokeOpacity=100;endArrow=block;endFill=1;endSize=8;startArrow=none;fontSize=15;fontFamily=Arial;labelBackgroundColor=none;labelBorderColor=none;exitX=0.72;exitY=0;exitPerimeter=0;entryX=0.72;entryY=1;entryPerimeter=0;" target="half" value="Twilight detected">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="76" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="day_full" edge="1" parent="1" source="day" style="edgeStyle=none;rounded=0;html=1;strokeColor=#999999;strokeWidth=1.8;strokeOpacity=100;endArrow=block;endFill=1;endSize=8;startArrow=none;fontSize=15;fontFamily=Arial;labelBackgroundColor=none;labelBorderColor=none;exitX=1;exitY=0.24;exitPerimeter=0;entryX=1;entryY=0.24;entryPerimeter=0;" target="full" value="Darkness&lt;br&gt;detected">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-53" as="offset" />
+            <Array as="points">
+              <mxPoint x="1410" y="271" />
+              <mxPoint x="1410" y="601" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="full_day" edge="1" parent="1" source="full" style="edgeStyle=none;rounded=0;html=1;strokeColor=#999999;strokeWidth=1.8;strokeOpacity=100;endArrow=block;endFill=1;endSize=8;startArrow=none;fontSize=15;fontFamily=Arial;labelBackgroundColor=none;labelBorderColor=none;exitX=1;exitY=0.78;exitPerimeter=0;entryX=1;entryY=0.78;entryPerimeter=0;" target="day" value="Daylight&lt;br&gt;detected">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="48" as="offset" />
+            <Array as="points">
+              <mxPoint x="1510" y="652" />
+              <mxPoint x="1510" y="323" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="booking_inactive" edge="1" parent="1" source="active" style="edgeStyle=none;rounded=0;html=1;strokeColor=#999999;strokeWidth=1.8;strokeOpacity=100;endArrow=block;endFill=1;endSize=8;startArrow=none;fontSize=15;fontFamily=Arial;labelBackgroundColor=none;labelBorderColor=none;exitX=0;exitY=0.89;exitPerimeter=0;entryX=0.75;entryY=1;entryPerimeter=0;" target="waiting" value="Booking status changed&lt;br&gt;[no active booking]">
+          <mxGeometry relative="1" x="-0.35" as="geometry">
+            <mxPoint y="-19" as="offset" />
+            <Array as="points">
+              <mxPoint x="397.5" y="687" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fault_detected" edge="1" parent="1" source="normal" style="edgeStyle=none;rounded=0;html=1;strokeColor=#999999;strokeWidth=1.8;strokeOpacity=100;endArrow=block;endFill=1;endSize=8;startArrow=none;fontSize=15;fontFamily=Arial;labelBackgroundColor=none;labelBorderColor=none;exitX=0.44;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" target="fault" value="Fault detected">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="72" as="offset" />
+            <Array as="points">
+              <mxPoint x="790.6" y="794" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="reset" edge="1" parent="1" source="fault" style="edgeStyle=none;rounded=0;html=1;strokeColor=#999999;strokeWidth=1.8;strokeOpacity=100;endArrow=block;endFill=1;endSize=8;startArrow=none;fontSize=15;fontFamily=Arial;labelBackgroundColor=none;labelBorderColor=none;exitX=0;exitY=0.5;exitPerimeter=0;entryX=0.25;entryY=1;entryPerimeter=0;" target="waiting" value="Reset&lt;br&gt;[fault cleared]">
+          <mxGeometry relative="1" x="-0.67" as="geometry">
+            <mxPoint y="-24" as="offset" />
+            <Array as="points">
+              <mxPoint x="270" y="853" />
+              <mxPoint x="270" y="515" />
+              <mxPoint x="272.5" y="515" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="power_off" edge="1" parent="1" source="powered" style="edgeStyle=none;rounded=0;html=1;strokeColor=#999999;strokeWidth=1.8;strokeOpacity=100;endArrow=block;endFill=1;endSize=8;startArrow=none;fontSize=15;fontFamily=Arial;labelBackgroundColor=none;labelBorderColor=none;exitX=1;exitY=0.915;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" target="end" value="Power off&lt;br&gt;/ Switch lights off">
+          <mxGeometry relative="1" x="0.0228" y="37" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

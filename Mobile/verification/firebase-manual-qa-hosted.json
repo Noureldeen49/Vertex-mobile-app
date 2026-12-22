@@ -1,0 +1,33 @@
+{
+  "project": "vertex-82993",
+  "run": "mxnbm7l2",
+  "accountEmails": {
+    "player": "vertex-qa-player-mxmi73fe@example.test",
+    "owner": "vertex-qa-owner-mxmi8odc@example.test",
+    "admin": "vertex-qa-admin-mxmi8odc@example.test"
+  },
+  "durationMinutes": 180,
+  "total": 1725,
+  "verifiedCancellation": true,
+  "testVenue": "vertex-qa-venue-mxnbm7l2",
+  "testField": "vertex-qa-pitch-mxnbm7l2",
+  "testFieldName": "VERTEX QA Final Pitch mxnbm7l2",
+  "testBooking": "vertex-qa-booking-mxnbm7l2",
+  "passed": [
+    "three verified sign-ins",
+    "owner create/edit",
+    "customer discovery",
+    "profile/favorite persistence",
+    "facility sport integrity",
+    "photo persistence and write isolation",
+    "atomic booking",
+    "conflict denial",
+    "atomic reschedule and slot release",
+    "owner contact access",
+    "both inboxes",
+    "direct-write denial",
+    "admin ban and restore",
+    "persistence after Firebase client recreation"
+  ],
+  "mailboxDeliveryTested": false
+}

@@ -1,0 +1,12 @@
+{
+  "package": "com.vertex.vertex",
+  "bytes": 169876614,
+  "sha256": "a24b876ed3b9a34da9a5c516d4881eab88601004ce27d575064b144d1a695d9b",
+  "architectures": [
+    "arm64-v8a",
+    "armeabi-v7a",
+    "x86_64"
+  ],
+  "androidInternetPermission": true,
+  "signatureV2Verified": true
+}

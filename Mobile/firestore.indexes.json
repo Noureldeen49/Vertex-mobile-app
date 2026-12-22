@@ -1,0 +1,29 @@
+{
+  "indexes": [
+    { "collectionGroup": "fields", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "ownerId", "order": "ASCENDING" },
+      { "fieldPath": "status", "order": "ASCENDING" }
+    ] },
+    { "collectionGroup": "bookings", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "customerId", "order": "ASCENDING" },
+      { "fieldPath": "start", "order": "DESCENDING" }
+    ] },
+    { "collectionGroup": "bookings", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "ownerId", "order": "ASCENDING" },
+      { "fieldPath": "start", "order": "DESCENDING" }
+    ] },
+    { "collectionGroup": "bookingEvents", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "members", "arrayConfig": "CONTAINS" },
+      { "fieldPath": "createdAt", "order": "DESCENDING" }
+    ] },
+    { "collectionGroup": "ratings", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "fieldId", "order": "ASCENDING" },
+      { "fieldPath": "createdAt", "order": "DESCENDING" }
+    ] }
+  ],
+  "fieldOverrides": [
+    { "collectionGroup": "calendars", "fieldPath": "mask", "indexes": [] },
+    { "collectionGroup": "fields", "fieldPath": "photos", "indexes": [] },
+    { "collectionGroup": "fields", "fieldPath": "rules", "indexes": [] }
+  ]
+}
