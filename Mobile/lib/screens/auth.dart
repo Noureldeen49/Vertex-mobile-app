@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../models/vertex_models.dart';
@@ -74,282 +76,520 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final wide = MediaQuery.sizeOf(context).width >= 860;
     final registering = mode == _AuthMode.register;
-    final visual = _WelcomeVisual(height: wide ? 524 : 254);
-    final panel = Padding(
-      padding: EdgeInsets.all(wide ? 32 : 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            mode == _AuthMode.register ? 'Create an account' : 'Welcome back',
-            style: Theme.of(context).textTheme.headlineMedium,
+    final baseTheme = Theme.of(context);
+    final authErrorColor = const Color(0xFFFF8A80);
+    final darkInputBorder = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: BorderSide(color: white.withValues(alpha: 0.30)),
+    );
+    final authTheme = baseTheme.copyWith(
+      colorScheme: baseTheme.colorScheme.copyWith(
+        primary: brandLime,
+        onPrimary: deepGreen,
+        surface: deepGreen,
+        onSurface: white,
+        onSurfaceVariant: white.withValues(alpha: 0.80),
+        error: authErrorColor,
+      ),
+      textTheme: baseTheme.textTheme.apply(
+        bodyColor: white,
+        displayColor: white,
+      ),
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: brandLime,
+        selectionColor: brandLime.withValues(alpha: 0.30),
+        selectionHandleColor: brandLime,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: deepGreen.withValues(alpha: 0.44),
+        labelStyle: TextStyle(color: white.withValues(alpha: 0.82)),
+        floatingLabelStyle: const TextStyle(
+          color: brandLime,
+          fontWeight: FontWeight.w700,
+        ),
+        hintStyle: TextStyle(color: white.withValues(alpha: 0.56)),
+        suffixIconColor: white.withValues(alpha: 0.82),
+        errorStyle: TextStyle(
+          color: authErrorColor,
+          fontWeight: FontWeight.w600,
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 15,
+        ),
+        border: darkInputBorder,
+        enabledBorder: darkInputBorder,
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: brandLime, width: 1.6),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: authErrorColor),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: authErrorColor, width: 1.6),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: brandGreen,
+          foregroundColor: white,
+          disabledBackgroundColor: brandGreen.withValues(alpha: 0.45),
+          disabledForegroundColor: white.withValues(alpha: 0.65),
+          minimumSize: const Size(48, 50),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
           ),
-          const SizedBox(height: 14),
-          Form(
-            key: form,
+          textStyle: const TextStyle(fontWeight: FontWeight.w800),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: brandLime,
+          textStyle: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: white,
+          minimumSize: const Size(48, 44),
+          side: BorderSide(color: white.withValues(alpha: 0.34)),
+          backgroundColor: deepGreen.withValues(alpha: 0.28),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          textStyle: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+      ),
+      dividerTheme: DividerThemeData(color: white.withValues(alpha: 0.18)),
+    );
+    Widget buildAuthCard(bool wide) => ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          decoration: BoxDecoration(
+            color: deepGreen.withValues(alpha: 0.50),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: white.withValues(alpha: 0.18)),
+          ),
+          padding: EdgeInsets.all(wide ? 28 : 20),
+          child: Theme(
+            data: authTheme,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (mode == _AuthMode.register) ...[
-                  TextFormField(
-                    controller: name,
-                    textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(labelText: 'Full name'),
-                    validator: accountNameError,
+                Text(
+                  mode == _AuthMode.register
+                      ? 'Create an account'
+                      : 'Welcome back',
+                  style: authTheme.textTheme.headlineMedium!.copyWith(
+                    color: white,
                   ),
-                  const SizedBox(height: 10),
-                  DropdownButtonFormField<Role>(
-                    initialValue: role,
-                    decoration: const InputDecoration(
-                      labelText: 'Account type',
-                    ),
-                    items: [
-                      for (final type in [Role.player, Role.owner])
-                        DropdownMenuItem(value: type, child: Text(type.label)),
-                    ],
-                    onChanged: busy
-                        ? null
-                        : (value) => setState(() => role = value!),
-                  ),
-                  const SizedBox(height: 10),
-                ],
-                if (registering) ...[
-                  TextFormField(
-                    controller: phone,
-                    keyboardType: TextInputType.phone,
-                    autofillHints: const [AutofillHints.telephoneNumber],
-                    decoration: const InputDecoration(
-                      labelText: 'Phone number',
-                    ),
-                    validator: phoneError,
-                  ),
-                  const SizedBox(height: 10),
-                ],
-                TextFormField(
-                  controller: email,
-                  keyboardType: TextInputType.emailAddress,
-                  autofillHints: const [AutofillHints.email],
-                  decoration: const InputDecoration(labelText: 'Email address'),
-                  validator: emailError,
                 ),
-                const SizedBox(height: 10),
-                TextFormField(
-                  controller: password,
-                  obscureText: hidden,
-                  onFieldSubmitted: registering ? null : (_) => submit(),
-                  autofillHints: [
-                    mode == _AuthMode.register
-                        ? AutofillHints.newPassword
-                        : AutofillHints.password,
-                  ],
-                  decoration: InputDecoration(
-                    labelText: 'Password',
-                    suffixIcon: IconButton(
-                      tooltip: hidden ? 'Show password' : 'Hide password',
-                      onPressed: () => setState(() => hidden = !hidden),
-                      icon: Icon(
-                        hidden
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
-                      ),
-                    ),
-                  ),
-                  validator: mode == _AuthMode.register
-                      ? passwordError
-                      : requiredText,
-                ),
-                if (registering) ...[
-                  const SizedBox(height: 10),
-                  TextFormField(
-                    controller: confirmation,
-                    obscureText: hideConfirmation,
-                    onFieldSubmitted: (_) => submit(),
-                    decoration: InputDecoration(
-                      labelText: 'Confirm password',
-                      suffixIcon: IconButton(
-                        tooltip: hideConfirmation
-                            ? 'Show confirmation'
-                            : 'Hide confirmation',
-                        onPressed: () => setState(
-                          () => hideConfirmation = !hideConfirmation,
+                const SizedBox(height: 14),
+                Form(
+                  key: form,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (mode == _AuthMode.register) ...[
+                        TextFormField(
+                          controller: name,
+                          textCapitalization: TextCapitalization.words,
+                          style: const TextStyle(color: white),
+                          decoration: const InputDecoration(
+                            labelText: 'Full name',
+                          ),
+                          validator: accountNameError,
                         ),
-                        icon: Icon(
-                          hideConfirmation
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined,
+                        const SizedBox(height: 10),
+                        DropdownButtonFormField<Role>(
+                          initialValue: role,
+                          dropdownColor: deepGreen,
+                          iconEnabledColor: white.withValues(alpha: 0.82),
+                          style: const TextStyle(color: white, fontSize: 16),
+                          decoration: const InputDecoration(
+                            labelText: 'Account type',
+                          ),
+                          items: [
+                            for (final type in [Role.player, Role.owner])
+                              DropdownMenuItem(
+                                value: type,
+                                child: Text(
+                                  type.label,
+                                  style: const TextStyle(color: white),
+                                ),
+                              ),
+                          ],
+                          onChanged: busy
+                              ? null
+                              : (value) => setState(() => role = value!),
                         ),
+                        const SizedBox(height: 10),
+                      ],
+                      if (registering) ...[
+                        TextFormField(
+                          controller: phone,
+                          keyboardType: TextInputType.phone,
+                          style: const TextStyle(color: white),
+                          autofillHints: const [AutofillHints.telephoneNumber],
+                          decoration: const InputDecoration(
+                            labelText: 'Phone number',
+                          ),
+                          validator: phoneError,
+                        ),
+                        const SizedBox(height: 10),
+                      ],
+                      TextFormField(
+                        controller: email,
+                        keyboardType: TextInputType.emailAddress,
+                        style: const TextStyle(color: white),
+                        autofillHints: const [AutofillHints.email],
+                        decoration: const InputDecoration(
+                          labelText: 'Email address',
+                        ),
+                        validator: emailError,
                       ),
-                    ),
-                    validator: (value) =>
-                        requiredText(value) ??
-                        (value == password.text
-                            ? null
-                            : 'Passwords do not match'),
-                  ),
-                ],
-                if (mode == _AuthMode.signIn)
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: busy
-                          ? null
-                          : () => openPage<void>(
-                              context,
-                              ResetPasswordScreen(
-                                repo: widget.repo,
-                                initialEmail: email.text,
+                      const SizedBox(height: 10),
+                      TextFormField(
+                        controller: password,
+                        obscureText: hidden,
+                        style: const TextStyle(color: white),
+                        onFieldSubmitted: registering ? null : (_) => submit(),
+                        autofillHints: [
+                          mode == _AuthMode.register
+                              ? AutofillHints.newPassword
+                              : AutofillHints.password,
+                        ],
+                        decoration: InputDecoration(
+                          labelText: 'Password',
+                          suffixIcon: IconButton(
+                            tooltip: hidden ? 'Show password' : 'Hide password',
+                            onPressed: () => setState(() => hidden = !hidden),
+                            icon: Icon(
+                              hidden
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                            ),
+                          ),
+                        ),
+                        validator: mode == _AuthMode.register
+                            ? passwordError
+                            : requiredText,
+                      ),
+                      if (registering) ...[
+                        const SizedBox(height: 10),
+                        TextFormField(
+                          controller: confirmation,
+                          obscureText: hideConfirmation,
+                          style: const TextStyle(color: white),
+                          onFieldSubmitted: (_) => submit(),
+                          decoration: InputDecoration(
+                            labelText: 'Confirm password',
+                            suffixIcon: IconButton(
+                              tooltip: hideConfirmation
+                                  ? 'Show confirmation'
+                                  : 'Hide confirmation',
+                              onPressed: () => setState(
+                                () => hideConfirmation = !hideConfirmation,
+                              ),
+                              icon: Icon(
+                                hideConfirmation
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
                               ),
                             ),
-                      child: const Text('Forgot password?'),
-                    ),
-                  ),
-                const SizedBox(height: 10),
-                FilledButton(
-                  onPressed: busy ? null : submit,
-                  child: Text(
-                    mode == _AuthMode.register ? 'Register' : 'Sign in',
+                          ),
+                          validator: (value) =>
+                              requiredText(value) ??
+                              (value == password.text
+                                  ? null
+                                  : 'Passwords do not match'),
+                        ),
+                      ],
+                      if (mode == _AuthMode.signIn)
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: busy
+                                ? null
+                                : () => openPage<void>(
+                                    context,
+                                    ResetPasswordScreen(
+                                      repo: widget.repo,
+                                      initialEmail: email.text,
+                                    ),
+                                  ),
+                            child: const Text('Forgot password?'),
+                          ),
+                        ),
+                      const SizedBox(height: 10),
+                      FilledButton(
+                        onPressed: busy ? null : submit,
+                        child: Text(
+                          mode == _AuthMode.register ? 'Register' : 'Sign in',
+                        ),
+                      ),
+                    ],
                   ),
                 ),
+                TextButton(
+                  onPressed: busy
+                      ? null
+                      : () => change(
+                          registering ? _AuthMode.signIn : _AuthMode.register,
+                        ),
+                  child: Text(
+                    registering ? 'Back to sign in' : 'Create an account',
+                  ),
+                ),
+                if (widget.repo.sessionMessage case final restriction?) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    restriction,
+                    style: TextStyle(
+                      color: authErrorColor,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+                if (error != null) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    error!,
+                    style: TextStyle(
+                      color: authErrorColor,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+                if (busy)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 12),
+                    child: LinearProgressIndicator(
+                      color: brandLime,
+                      backgroundColor: Colors.white24,
+                    ),
+                  ),
+                if (widget.repo is VertexDemoSession) ...[
+                  const SizedBox(height: 14),
+                  const Divider(),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Try a demo account',
+                    style: TextStyle(color: white, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 7),
+                  Wrap(
+                    spacing: 7,
+                    runSpacing: 5,
+                    children: [
+                      for (final entry in Role.values)
+                        OutlinedButton(
+                          onPressed: busy ? null : () => submit(entry),
+                          child: Text(entry.label),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    'Demo changes reset when the app restarts.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: white.withValues(alpha: 0.72),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
-          TextButton(
-            onPressed: busy
-                ? null
-                : () => change(
-                    registering ? _AuthMode.signIn : _AuthMode.register,
-                  ),
-            child: Text(registering ? 'Back to sign in' : 'Create an account'),
-          ),
-          if (widget.repo.sessionMessage case final restriction?) ...[
-            const SizedBox(height: 10),
-            Text(
-              restriction,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-          ],
-          if (error != null) ...[
-            const SizedBox(height: 10),
-            Text(
-              error!,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-          ],
-          if (busy)
-            const Padding(
-              padding: EdgeInsets.only(top: 12),
-              child: LinearProgressIndicator(),
-            ),
-          if (widget.repo is VertexDemoSession) ...[
-            const SizedBox(height: 16),
-            const Divider(),
-            const SizedBox(height: 4),
-            const Text(
-              'Try a demo account',
-              style: TextStyle(fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 7),
-            Wrap(
-              spacing: 7,
-              runSpacing: 5,
-              children: [
-                for (final entry in Role.values)
-                  OutlinedButton(
-                    onPressed: busy ? null : () => submit(entry),
-                    child: Text(entry.label),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 5),
-            const Text(
-              'Demo changes reset when the app restarts.',
-              style: TextStyle(fontSize: 12, color: muted),
-            ),
-          ],
-        ],
+        ),
       ),
     );
     return Scaffold(
-      backgroundColor: white,
-      body: SafeArea(
-        child: PageBody(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
-          children: [
-            const Align(alignment: Alignment.centerLeft, child: Brand()),
-            const SizedBox(height: 20),
-            if (wide)
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(flex: 9, child: panel),
-                  const SizedBox(width: 24),
-                  Expanded(flex: 11, child: visual),
-                ],
-              )
-            else
-              panel,
-          ],
-        ),
+      backgroundColor: deepGreen,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const _LoginBackground(),
+          SafeArea(
+            child: Stack(
+              children: [
+                LayoutBuilder(
+              builder: (context, constraints) {
+                final wide = constraints.maxWidth >= 860;
+                final brandHeader = _AuthBrandHero(wide: wide);
+                final authCard = buildAuthCard(wide);
+                return SingleChildScrollView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: wide ? 40 : 18,
+                    vertical: wide ? 32 : 20,
+                  ),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: (constraints.maxHeight - (wide ? 64 : 40))
+                          .clamp(0, double.infinity),
+                    ),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: wide ? 1040 : 460),
+                        child: wide
+                            ? Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Expanded(
+                                    flex: 11,
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(right: 36),
+                                      child: brandHeader,
+                                    ),
+                                  ),
+                                  Expanded(
+                                    flex: 9,
+                                    child: ConstrainedBox(
+                                      constraints: const BoxConstraints(
+                                        maxWidth: 440,
+                                      ),
+                                      child: authCard,
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  brandHeader,
+                                  const SizedBox(height: 20),
+                                  authCard,
+                                ],
+                              ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+                const Positioned(
+                  top: 8,
+                  right: 12,
+                  child: ThemeToggleButton(color: white),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _WelcomeVisual extends StatelessWidget {
-  const _WelcomeVisual({required this.height});
-  final double height;
+class _LoginBackground extends StatelessWidget {
+  const _LoginBackground();
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(24),
-    child: SizedBox(
-      height: height,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          const VenueImage(
-            photo: FieldPhoto.asset('assets/venues/district.jpg'),
-            sport: Sport.football,
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      Image.asset(
+        'assets/branding/login-background.jpg',
+        fit: BoxFit.cover,
+        alignment: Alignment.center,
+        width: double.infinity,
+        height: double.infinity,
+        filterQuality: FilterQuality.medium,
+        errorBuilder: (_, _, _) => const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [deepGreen, brandGreen],
+            ),
           ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.bottomCenter,
-                end: Alignment.topCenter,
-                colors: [deepGreen.withValues(alpha: .92), Colors.transparent],
+        ),
+      ),
+      DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            stops: const [0.0, 0.45, 1.0],
+            colors: [
+              deepGreen.withValues(alpha: 0.46),
+              deepGreen.withValues(alpha: 0.28),
+              deepGreen.withValues(alpha: 0.72),
+            ],
+          ),
+        ),
+      ),
+      DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+            colors: [
+              deepGreen.withValues(alpha: 0.34),
+              Colors.transparent,
+              deepGreen.withValues(alpha: 0.18),
+            ],
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+class _AuthBrandHero extends StatelessWidget {
+  const _AuthBrandHero({required this.wide});
+  final bool wide;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Brand(height: wide ? 36 : 30, onDark: true),
+        SizedBox(height: wide ? 28 : 16),
+        const Text(
+          'FOOTBALL  /  PADEL',
+          style: TextStyle(
+            color: brandLime,
+            fontSize: 12,
+            fontWeight: FontWeight.w900,
+            letterSpacing: 2.2,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'Make time for the game.',
+          style: (wide ? textTheme.displaySmall! : textTheme.headlineMedium!)
+              .copyWith(color: white, height: 1.08),
+        ),
+        if (wide) ...[
+          const SizedBox(height: 12),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Text(
+              'Reserve pitches and courts across Egypt or manage your venues and schedules in one place.',
+              style: textTheme.bodyLarge!.copyWith(
+                color: white.withValues(alpha: 0.86),
+                height: 1.45,
               ),
             ),
           ),
-          Positioned(
-            bottom: 22,
-            left: 22,
-            right: 22,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'FOOTBALL  /  PADEL',
-                  style: TextStyle(
-                    color: brandLime,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 2,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Make time for the game.',
-                  style: Theme.of(context).textTheme.displaySmall!
-                      .copyWith(color: white),
-                ),
-              ],
-            ),
-          ),
         ],
-      ),
-    ),
-  );
+      ],
+    );
+  }
 }
 
 class VerifyScreen extends StatefulWidget {
@@ -409,6 +649,18 @@ class _VerifyScreenState extends State<VerifyScreen> {
         ),
       ),
       const SizedBox(height: 12),
+      if (widget.repo.sessionMessage case final notice?) ...[
+        Text(
+          notice,
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Theme.of(context).colorScheme.error),
+        ),
+        const SizedBox(height: 8),
+      ],
+      if (busy) ...[
+        LinearProgressIndicator(color: context.vxAccent),
+        const SizedBox(height: 8),
+      ],
       if (widget.repo case final LiveVertexSession session)
         TextButton(
           onPressed: busy ? null : () => resend(session),

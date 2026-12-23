@@ -49,6 +49,10 @@ class _AvailabilityDemo extends DemoRepository implements LiveVertexSession {
   @override
   String? get recordsMessage => null;
   @override
+  bool isLoading(DataFeed feed) => false;
+  @override
+  String? feedError(DataFeed feed) => null;
+  @override
   bool availabilityLoading(DateTime day) =>
       !availableDates.containsKey(day) && !failedDates.contains(day);
   @override
@@ -129,12 +133,9 @@ void main() {
     await tapText(tester, 'District 5 Arena');
     await tapText(tester, 'See available times');
     await tapText(tester, '10:00 AM \u2013 11:00 AM');
-    final duration = find.byType(DropdownButtonFormField<int>);
-    await tester.ensureVisible(duration);
-    await tester.tap(duration);
-    await tester.pumpAndSettle();
-    await tapText(tester, '2 slots - 2 h');
+    await tapText(tester, '11:00 AM \u2013 12:00 PM');
     expect(find.textContaining('Total duration 2 h'), findsOneWidget);
+    expect(find.text('2 slots at EGP 450 per 60 min'), findsOneWidget);
     await tapText(tester, 'Confirm booking');
     expect(find.text('You’re booked'), findsOneWidget);
     final booking = repo.reservations.singleWhere(
@@ -214,7 +215,12 @@ void main() {
       await tapText(tester, 'Register');
       expect(find.text('Verify your email address'), findsOneWidget);
       await tapText(tester, 'Verify in demo');
-      expect(find.text('Owner overview'), findsOneWidget);
+      expect(find.text('Dashboard'), findsWidgets);
+      expect(find.text('Owner overview'), findsNothing);
+      expect(
+        find.text('Manage your venues, schedules and reservations.'),
+        findsNothing,
+      );
       expect(repo.account!.verified, isTrue);
       expect(repo.account!.phone, '+201012345678');
       await tapText(tester, 'Facilities');
@@ -230,11 +236,17 @@ void main() {
   ) async {
     final repo = await launch(tester, const Size(1280, 860));
     await tapText(tester, 'Administrator');
-    expect(find.text('Registered accounts'), findsOneWidget);
+    expect(find.text('Dashboard'), findsWidgets);
+    expect(find.text('Registered users'), findsOneWidget);
     await tapText(tester, 'Fields');
     await tapText(tester, 'Eligible for removal');
-    await tapText(tester, 'Baseline Indoor Padel');
+    await tapText(tester, 'View field details');
     await tapText(tester, 'Remove field');
+    await fill(
+      tester,
+      'Moderation reason',
+      'Average rating fell below 2.0 across 10 reviews.',
+    );
     await tapText(tester, 'Remove field');
     expect(repo.field('f4').status.name, 'removed');
     await tester.pageBack();
@@ -316,6 +328,8 @@ void main() {
       final picker = tester.element(find.byType(LocationPicker));
       Navigator.pop(picker, const LatLng(29.96, 31.25));
       await tester.pumpAndSettle();
+      expect(find.text('Location selected'), findsOneWidget);
+      expect(find.text('29.960000, 31.250000'), findsOneWidget);
       await tapText(tester, 'Parking');
       await tapText(tester, 'Floodlights');
       await tapText(tester, 'Football');
@@ -384,16 +398,18 @@ void main() {
       await tapText(tester, 'Fields');
       await tapText(tester, 'District 5 Arena');
       expect(find.textContaining('Map location · 30.0205'), findsOneWidget);
-      expect(find.textContaining('Amenities · Floodlights'), findsOneWidget);
+      expect(find.text('Floodlights'), findsOneWidget);
       expect(find.text('Remove field'), findsNothing);
       await tester.pageBack();
       await tester.pumpAndSettle();
-      await tapText(tester, 'Accounts');
+      await tapText(tester, 'Users');
       await tapText(tester, 'Mariam Saleh');
       await tapText(tester, 'Ban account');
+      await fill(tester, 'Moderation reason', 'Repeated policy violation.');
       await tapText(tester, 'Ban account');
       expect(repo.accounts.singleWhere((a) => a.id == 'o1').banned, isTrue);
       await tapText(tester, 'Unban account');
+      await fill(tester, 'Moderation reason', 'Issue resolved with owner.');
       await tapText(tester, 'Unban account');
       expect(repo.accounts.singleWhere((a) => a.id == 'o1').banned, isFalse);
     },

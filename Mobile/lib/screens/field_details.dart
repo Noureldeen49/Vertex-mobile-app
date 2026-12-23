@@ -31,8 +31,8 @@ class _FieldDetailsState extends State<FieldDetails> {
   late final today = cairoDay(inCairo(widget.repo.now));
   late DateTime day = widget.initialDate ?? today;
   late int? minute = widget.initialMinute;
-  Slot? selected;
-  int slotCount = 1;
+  List<Slot> selectedSlots = [];
+  Slot? movingSelection;
   bool busy = false;
   int photo = 0;
   final bookingKey = GlobalKey();
@@ -76,9 +76,88 @@ class _FieldDetailsState extends State<FieldDetails> {
     setState(() {
       day = value;
       minute = null;
-      selected = null;
-      slotCount = 1;
+      selectedSlots = [];
+      movingSelection = null;
     });
+  }
+
+  bool _isStillValid(List<Slot> current, List<Slot> available) {
+    if (current.isEmpty) return false;
+    for (var i = 0; i < current.length; i++) {
+      final slot = current[i];
+      if (!available.any(slot.matches)) return false;
+      if (i > 0 && !current[i - 1].end.isAtSameMomentAs(slot.start)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  void _toggleSlot(Slot tapped, List<Slot> available) {
+    if (busy) return;
+    final active = _isStillValid(selectedSlots, available)
+        ? List<Slot>.of(selectedSlots)
+        : <Slot>[];
+
+    if (active.isEmpty) {
+      setState(() => selectedSlots = [tapped]);
+      return;
+    }
+
+    final existingIndex = active.indexWhere(tapped.matches);
+    if (existingIndex != -1) {
+      if (active.length == 1) {
+        setState(() => selectedSlots = []);
+      } else if (existingIndex == 0) {
+        setState(() => selectedSlots = active.sublist(1));
+      } else if (existingIndex == active.length - 1) {
+        setState(() => selectedSlots = active.sublist(0, active.length - 1));
+      } else {
+        message(
+          context,
+          'Deselect from the start or end of your range to keep slots consecutive.',
+        );
+      }
+      return;
+    }
+
+    // Extending immediately before the first or after the last slot.
+    if (tapped.end.isAtSameMomentAs(active.first.start)) {
+      setState(() => selectedSlots = [tapped, ...active]);
+      return;
+    }
+    if (tapped.start.isAtSameMomentAs(active.last.end)) {
+      setState(() => selectedSlots = [...active, tapped]);
+      return;
+    }
+
+    // Tapping a slot further away: fill the range only if every intervening
+    // slot is available and strictly consecutive (no gaps or booked slots).
+    final start = tapped.start.isBefore(active.first.start)
+        ? tapped.start
+        : active.first.start;
+    final end = tapped.end.isAfter(active.last.end)
+        ? tapped.end
+        : active.last.end;
+    final bridge = consecutiveIntervals(
+      available.where((slot) => !slot.start.isBefore(start)),
+      start,
+    ).where((interval) => interval.end.isAtSameMomentAs(end)).firstOrNull;
+    if (bridge != null) {
+      final expanded = available
+          .where((slot) => !slot.start.isBefore(start) && !slot.end.isAfter(end))
+          .toList()
+        ..sort((a, b) => a.start.compareTo(b.start));
+      if (_isStillValid(expanded, available)) {
+        setState(() => selectedSlots = expanded);
+        return;
+      }
+    }
+
+    message(
+      context,
+      'Select consecutive available time slots. Clear your selection to pick a different time.',
+    );
   }
 
   Future<void> submit(Slot slot) async {
@@ -99,7 +178,10 @@ class _FieldDetailsState extends State<FieldDetails> {
       );
     } on VertexException catch (e) {
       if (mounted) {
-        setState(() => selected = null);
+        setState(() {
+          selectedSlots = [];
+          movingSelection = null;
+        });
         message(context, e.message);
       }
     } finally {
@@ -178,22 +260,21 @@ class _FieldDetailsState extends State<FieldDetails> {
                     !moving.slot.matches(interval))
                   interval,
       ];
-      final picked = selected;
-      final durations = picked == null || moving != null
-          ? const <Slot>[]
-          : consecutiveIntervals(slots, picked.start).toList();
+
+      final activeRange = moving == null && _isStillValid(selectedSlots, options)
+          ? selectedSlots
+          : const <Slot>[];
       final chosen = moving != null
-          ? picked
-          : slotCount <= durations.length
-          ? durations[slotCount - 1]
-          : null;
-      final canSubmit =
-          !loading &&
-          failure == null &&
-          chosen != null &&
-          (moving == null
-              ? options.any((slot) => slot.start == chosen.start)
-              : options.any(chosen.matches));
+          ? (movingSelection != null && options.any(movingSelection!.matches)
+                ? movingSelection
+                : null)
+          : (activeRange.isEmpty
+                ? null
+                : Slot(activeRange.first.start, activeRange.last.end));
+      final slotCount = moving != null
+          ? moving.slotCount
+          : (activeRange.isEmpty ? 1 : activeRange.length);
+      final canSubmit = !loading && failure == null && chosen != null;
       final price =
           moving?.price ??
           (field.price == null
@@ -203,6 +284,8 @@ class _FieldDetailsState extends State<FieldDetails> {
         0,
         field.photos.isEmpty ? 0 : field.photos.length - 1,
       );
+      final textTheme = Theme.of(context).textTheme;
+
       return Scaffold(
         appBar: AppBar(
           title: Text(
@@ -216,18 +299,30 @@ class _FieldDetailsState extends State<FieldDetails> {
                     runAction(context, () => repo.toggleFavorite(field.id)),
                 icon: Icon(
                   stored ? Icons.favorite : Icons.favorite_border,
-                  color: stored ? brandGreen : ink,
+                  color: stored ? context.vxAccent : context.vxInk,
                 ),
               ),
             const SizedBox(width: 8),
           ],
         ),
-        bottomNavigationBar: SafeArea(
-          top: false,
-          child: Material(
-            color: white,
+        bottomNavigationBar: Container(
+          decoration: BoxDecoration(
+            color: context.vxSurface,
+            border: Border(top: BorderSide(color: context.vxLine)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(
+                  alpha: context.isDark ? 0.30 : 0.08,
+                ),
+                blurRadius: 16,
+                offset: const Offset(0, -4),
+              ),
+            ],
+          ),
+          child: SafeArea(
+            top: false,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               child: Center(
                 heightFactor: 1,
                 child: ConstrainedBox(
@@ -239,54 +334,76 @@ class _FieldDetailsState extends State<FieldDetails> {
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              price == null ? 'Price pending' : money(price),
-                              style: Theme.of(context).textTheme.titleLarge,
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                price == null ? 'Price pending' : money(price),
+                                style: textTheme.titleLarge!.copyWith(
+                                  color: context.vxHeading,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
                             ),
                             Text(
                               canSubmit
-                                  ? '${timeLabel(chosen.start)} - ${timeLabel(chosen.end)}'
+                                  ? '${durationLabel(chosen.end.difference(chosen.start))} · ${timeLabel(chosen.start)} – ${timeLabel(chosen.end)}'
                                   : moving == null
-                                  ? 'Per slot'
+                                  ? (field.schedule == null
+                                        ? 'Per slot'
+                                        : 'Per ${field.schedule!.minutes} min slot')
                                   : 'Agreed total',
-                              style: const TextStyle(
-                                color: muted,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: context.vxMuted,
                                 fontSize: 12,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ],
                         ),
                       ),
-                      FilledButton(
-                        onPressed: busy || price == null
-                            ? null
-                            : canSubmit
-                            ? () => submit(chosen)
-                            : () {
-                                final target = bookingKey.currentContext;
-                                if (target != null) {
-                                  Scrollable.ensureVisible(
-                                    target,
-                                    duration: const Duration(milliseconds: 300),
-                                    curve: Curves.easeOut,
-                                  );
-                                }
-                              },
-                        child: busy
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
+                      const SizedBox(width: 10),
+                      Flexible(
+                        child: FilledButton(
+                          onPressed: busy || price == null
+                              ? null
+                              : canSubmit
+                              ? () => submit(chosen)
+                              : () {
+                                  final target = bookingKey.currentContext;
+                                  if (target != null) {
+                                    Scrollable.ensureVisible(
+                                      target,
+                                      duration: const Duration(
+                                        milliseconds: 300,
+                                      ),
+                                      curve: Curves.easeOut,
+                                    );
+                                  }
+                                },
+                          child: busy
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.2,
+                                    color: white,
+                                  ),
+                                )
+                              : FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    canSubmit
+                                        ? (moving == null
+                                              ? 'Confirm booking'
+                                              : 'Confirm change')
+                                        : 'See available times',
+                                    maxLines: 1,
+                                  ),
                                 ),
-                              )
-                            : Text(
-                                canSubmit
-                                    ? (moving == null
-                                          ? 'Confirm booking'
-                                          : 'Confirm change')
-                                    : 'See available times',
-                              ),
+                        ),
                       ),
                     ],
                   ),
@@ -299,12 +416,13 @@ class _FieldDetailsState extends State<FieldDetails> {
           top: false,
           child: PageBody(
             maxWidth: 820,
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
             children: [
               if (moving == null) ...[
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(22),
+                  borderRadius: BorderRadius.circular(24),
                   child: AspectRatio(
-                    aspectRatio: 2,
+                    aspectRatio: 16 / 10,
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
@@ -320,12 +438,18 @@ class _FieldDetailsState extends State<FieldDetails> {
                                 ? null
                                 : field.photos[index],
                             sport: field.sport,
+                            fit: BoxFit.contain,
+                            backgroundColor: deepGreen,
                           ),
                         ),
                         if (shownPhoto > 0)
                           Align(
-                            alignment: const Alignment(-.92, 0),
+                            alignment: const Alignment(-.94, 0),
                             child: IconButton.filledTonal(
+                              style: IconButton.styleFrom(
+                                backgroundColor: white.withValues(alpha: 0.92),
+                                foregroundColor: deepGreen,
+                              ),
                               tooltip: 'Previous photo',
                               onPressed: () => showPhoto(shownPhoto - 1),
                               icon: const Icon(Icons.chevron_left),
@@ -333,8 +457,12 @@ class _FieldDetailsState extends State<FieldDetails> {
                           ),
                         if (shownPhoto + 1 < field.photos.length)
                           Align(
-                            alignment: const Alignment(.92, 0),
+                            alignment: const Alignment(.94, 0),
                             child: IconButton.filledTonal(
+                              style: IconButton.styleFrom(
+                                backgroundColor: white.withValues(alpha: 0.92),
+                                foregroundColor: deepGreen,
+                              ),
                               tooltip: 'Next photo',
                               onPressed: () => showPhoto(shownPhoto + 1),
                               icon: const Icon(Icons.chevron_right),
@@ -342,11 +470,11 @@ class _FieldDetailsState extends State<FieldDetails> {
                           ),
                         if (field.photos.length > 1)
                           Positioned(
-                            right: 10,
-                            bottom: 10,
+                            right: 12,
+                            bottom: 12,
                             child: Tag(
                               '${shownPhoto + 1} / ${field.photos.length}',
-                              color: ink,
+                              color: deepGreen.withValues(alpha: 0.85),
                               foreground: white,
                               icon: Icons.collections_outlined,
                             ),
@@ -355,93 +483,275 @@ class _FieldDetailsState extends State<FieldDetails> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 16),
               ],
               Wrap(
                 spacing: 8,
-                runSpacing: 6,
+                runSpacing: 8,
                 children: [
                   Tag(field.sport.label, icon: sportIcon(field.sport)),
                   if (field.sport == Sport.football && field.format != null)
-                    Tag(field.type, color: surfaceGreen, foreground: ink),
+                    Tag(
+                      field.type,
+                      color: context.vxSurfaceGreen,
+                      foreground: context.vxHeading,
+                      icon: Icons.groups_outlined,
+                    ),
                   if (average != null)
                     Tag(
                       '${average.toStringAsFixed(1)} ($ratingCount)',
+                      color: context.vxSoftGreen,
+                      foreground: context.vxAccent,
                       icon: Icons.star_rounded,
                     ),
                 ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 10),
               Text(
                 moving?.fieldName ?? field.name,
-                style: Theme.of(context).textTheme.headlineMedium,
+                style: textTheme.headlineMedium!.copyWith(
+                  color: context.vxHeading,
+                ),
               ),
-              Text(
-                moving?.location ?? '${venue.name} · ${venue.location}',
-                style: const TextStyle(color: muted),
-              ),
+              const SizedBox(height: 12),
               if (moving == null) ...[
-                Text(venue.address, style: const TextStyle(color: muted)),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    onPressed: () => directions(venue),
-                    icon: const Icon(Icons.directions_outlined),
-                    label: const Text('Get directions'),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(9),
+                              decoration: BoxDecoration(
+                                color: context.vxSoftGreen,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Icon(
+                                Icons.location_on_outlined,
+                                color: context.vxAccent,
+                                size: 20,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${venue.name} · ${venue.location}',
+                                    style: textTheme.titleMedium,
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    venue.address,
+                                    style: TextStyle(
+                                      color: context.vxMuted,
+                                      height: 1.35,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: OutlinedButton.icon(
+                            onPressed: () => directions(venue),
+                            icon: const Icon(
+                              Icons.directions_outlined,
+                              size: 18,
+                            ),
+                            label: const Text('Get directions'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(9),
+                          decoration: BoxDecoration(
+                            color: context.vxSoftGreen,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            Icons.sell_outlined,
+                            color: context.vxAccent,
+                            size: 20,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Slot pricing',
+                                style: TextStyle(
+                                  color: context.vxMuted,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              Text(
+                                field.price == null
+                                    ? 'Price pending'
+                                    : '${money(field.price!)} per ${field.schedule?.minutes ?? 60}-minute slot',
+                                style: textTheme.titleMedium!.copyWith(
+                                  color: context.vxHeading,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  'Amenities',
+                  style: textTheme.titleLarge!.copyWith(
+                    color: context.vxHeading,
                   ),
                 ),
                 const SizedBox(height: 10),
-                Text(
-                  'Amenities',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 6),
                 if (venue.amenities.isEmpty)
-                  const Text(
+                  Text(
                     'No amenities listed.',
-                    style: TextStyle(color: muted),
+                    style: TextStyle(color: context.vxMuted),
                   )
                 else
                   Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
+                    spacing: 10,
+                    runSpacing: 10,
                     children: [
                       for (final feature in venue.amenities)
-                        Tag(feature, icon: amenityIcon(feature)),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 9,
+                          ),
+                          decoration: BoxDecoration(
+                            color: context.vxSurface,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: context.vxLine),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 28,
+                                height: 28,
+                                decoration: BoxDecoration(
+                                  color: context.vxSoftGreen,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Icon(
+                                  amenityIcon(feature),
+                                  size: 16,
+                                  color: context.vxAccent,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                feature,
+                                style: TextStyle(
+                                  color: context.vxInk,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                     ],
                   ),
                 if (field.rules.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    'Field rules',
-                    style: Theme.of(context).textTheme.titleMedium,
+                  const SizedBox(height: 18),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(9),
+                            decoration: BoxDecoration(
+                              color: context.vxSurfaceGreen,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              Icons.info_outline,
+                              color: context.vxHeading,
+                              size: 20,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Field rules',
+                                  style: textTheme.titleMedium,
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  field.rules,
+                                  style: TextStyle(
+                                    color: context.vxMuted,
+                                    height: 1.4,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                  Text(field.rules),
                 ],
               ] else ...[
-                const SizedBox(height: 10),
+                Text(moving.location, style: TextStyle(color: context.vxMuted)),
+                const SizedBox(height: 8),
                 Text(
                   'Original time  ${dateLabel(moving.slot.start)}, ${timeLabel(moving.slot.start)}',
                 ),
-                const Text(
+                Text(
                   'Your agreed price and deposit terms apply to the new slot.',
-                  style: TextStyle(color: muted),
+                  style: TextStyle(color: context.vxMuted),
                 ),
               ],
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               DepositTerms(
                 deposit: deposit,
                 deadline: moving?.deadline,
                 estimate: moving == null && deposit != null
                     ? repo.now.add(deposit.window)
                     : null,
+                showExternalPaymentNote: false,
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: 24),
               KeyedSubtree(
                 key: bookingKey,
                 child: SectionHeading(
                   'Choose a time',
-                  caption: 'Egypt local time',
+                  caption: moving == null
+                      ? 'Egypt local time · Tap consecutive slots to extend your booking.'
+                      : 'Egypt local time',
                   action: IconButton(
                     tooltip: 'Choose another date',
                     onPressed: chooseDate,
@@ -449,7 +759,7 @@ class _FieldDetailsState extends State<FieldDetails> {
                   ),
                 ),
               ),
-              const SizedBox(height: 9),
+              const SizedBox(height: 10),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
@@ -474,7 +784,7 @@ class _FieldDetailsState extends State<FieldDetails> {
                   ],
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               if (minute case final filteredMinute?)
                 Align(
                   alignment: Alignment.centerLeft,
@@ -512,79 +822,181 @@ class _FieldDetailsState extends State<FieldDetails> {
               else
                 Wrap(
                   spacing: 8,
-                  runSpacing: 6,
+                  runSpacing: 8,
                   children: [
                     for (final slot in options)
-                      ChoiceChip(
-                        label: Text(
-                          '${timeLabel(slot.start)} \u2013 ${timeLabel(slot.end)}',
-                        ),
-                        selected: picked?.matches(slot) ?? false,
-                        onSelected: busy
-                            ? null
-                            : (_) => setState(() {
-                                selected = slot;
-                                slotCount = 1;
-                              }),
+                      Builder(
+                        builder: (context) {
+                          final isSelected = moving == null
+                              ? activeRange.any(slot.matches)
+                              : (movingSelection?.matches(slot) ?? false);
+                          return ChoiceChip(
+                            showCheckmark: true,
+                            selectedColor: brandGreen,
+                            checkmarkColor: white,
+                            side: BorderSide(
+                              color: isSelected
+                                  ? (context.isDark ? brandLime : brandGreen)
+                                  : context.vxLine,
+                              width: isSelected ? 1.4 : 1.0,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            label: Text(
+                              '${timeLabel(slot.start)} \u2013 ${timeLabel(slot.end)}',
+                              style: TextStyle(
+                                color: isSelected ? white : context.vxInk,
+                                fontWeight: isSelected
+                                    ? FontWeight.w800
+                                    : FontWeight.w600,
+                              ),
+                            ),
+                            selected: isSelected,
+                            onSelected: busy
+                                ? null
+                                : (_) {
+                                    if (moving != null) {
+                                      setState(
+                                        () => movingSelection = isSelected
+                                            ? null
+                                            : slot,
+                                      );
+                                    } else {
+                                      _toggleSlot(slot, options);
+                                    }
+                                  },
+                          );
+                        },
                       ),
                   ],
                 ),
-              if (failure == null && !loading && durations.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                DropdownButtonFormField<int>(
-                  key: ValueKey((picked?.start, durations.length)),
-                  initialValue: slotCount <= durations.length
-                      ? slotCount
-                      : null,
-                  decoration: const InputDecoration(
-                    labelText: 'Consecutive slots',
-                  ),
-                  items: [
-                    for (var index = 0; index < durations.length; index++)
-                      DropdownMenuItem(
-                        value: index + 1,
-                        child: Text(
-                          '${index + 1} ${index == 0 ? 'slot' : 'slots'} - ${durationLabel(durations[index].end.difference(durations[index].start))}',
-                        ),
-                      ),
-                  ],
-                  onChanged: busy
-                      ? null
-                      : (value) => setState(() => slotCount = value!),
-                ),
-              ],
               if (canSubmit) ...[
-                const SizedBox(height: 12),
-                Text(
-                  '${dateLabel(chosen.start)} · ${timeLabel(chosen.start)} - ${timeLabel(chosen.end)} Egypt time',
-                ),
-                Text(
-                  'Total duration ${durationLabel(chosen.end.difference(chosen.start))}',
-                ),
-                if (field.price case final num unit when moving == null)
-                  Text(
-                    '$slotCount ${slotCount == 1 ? 'slot' : 'slots'} at ${money(unit)} per ${field.schedule?.minutes} min',
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: context.vxSoftGreen,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: context.vxAccentBorder),
                   ),
-                if (moving?.unitPrice case final num unit)
-                  Text(
-                    '${moving!.slotCount} slots originally priced at ${money(unit)} each',
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.event_available_rounded,
+                            color: context.vxAccent,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Booking summary',
+                              style: textTheme.titleMedium!.copyWith(
+                                color: context.vxHeading,
+                              ),
+                            ),
+                          ),
+                          if (moving == null)
+                            TextButton(
+                              onPressed: busy
+                                  ? null
+                                  : () => setState(() => selectedSlots = []),
+                              child: const Text('Clear'),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        '${dateLabel(chosen.start)} · ${timeLabel(chosen.start)} – ${timeLabel(chosen.end)} Egypt time',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: context.vxHeading,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Total duration ${durationLabel(chosen.end.difference(chosen.start))}',
+                        style: TextStyle(color: context.vxInk),
+                      ),
+                      if (field.price case final num unit when moving == null)
+                        Text(
+                          '$slotCount ${slotCount == 1 ? 'slot' : 'slots'} at ${money(unit)} per ${field.schedule?.minutes} min',
+                          style: TextStyle(color: context.vxMuted),
+                        ),
+                      if (moving?.unitPrice case final num unit)
+                        Text(
+                          '${moving!.slotCount} slots originally priced at ${money(unit)} each',
+                          style: TextStyle(color: context.vxMuted),
+                        ),
+                      if (price != null) ...[
+                        const Divider(height: 18),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'Total price',
+                                style: TextStyle(
+                                  color: context.vxHeading,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerRight,
+                                child: Text(
+                                  money(price),
+                                  style: textTheme.titleLarge!.copyWith(
+                                    color: context.vxAccent,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                      if (deposit != null) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          'Applicable deposit · ${money(deposit.amount)}',
+                          style: TextStyle(
+                            color: context.vxMuted,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
-                if (price != null) Text('Total ${money(price)}'),
+                ),
               ],
               if (moving == null && ratings.isNotEmpty) ...[
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
                 SectionHeading(
                   'Player ratings',
                   caption: '$ratingCount completed-reservation ratings',
                 ),
+                const SizedBox(height: 6),
                 for (final rating in ratings.where(
                   (rating) => rating.comment.isNotEmpty,
                 ))
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.star_rounded, color: brandGreen),
-                    title: Text('${rating.stars} / 5'),
-                    subtitle: Text(rating.comment),
+                  Card(
+                    child: ListTile(
+                      leading: Icon(
+                        Icons.star_rounded,
+                        color: context.vxAccent,
+                      ),
+                      title: Text(
+                        '${rating.stars} / 5',
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                      subtitle: Text(rating.comment),
+                    ),
                   ),
               ],
             ],

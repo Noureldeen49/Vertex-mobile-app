@@ -12,7 +12,11 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final user = repo.account!;
+    final user = repo.account;
+    if (user == null) return const SizedBox.shrink();
+    final initial = user.name.trim().isEmpty
+        ? '?'
+        : user.name.trim().characters.first.toUpperCase();
     return PageBody(
       maxWidth: 720,
       children: [
@@ -25,10 +29,10 @@ class ProfileScreen extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 25,
-                  backgroundColor: softGreen,
-                  foregroundColor: brandGreen,
+                  backgroundColor: context.vxSoftGreen,
+                  foregroundColor: context.vxAccent,
                   child: Text(
-                    user.name.characters.first.toUpperCase(),
+                    initial,
                     style: const TextStyle(
                       fontWeight: FontWeight.w900,
                       fontSize: 20,
@@ -44,7 +48,10 @@ class ProfileScreen extends StatelessWidget {
                         user.name,
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
-                      Text(user.email, style: const TextStyle(color: muted)),
+                      Text(
+                        user.email,
+                        style: TextStyle(color: context.vxMuted),
+                      ),
                       Text(
                         user.phone.isEmpty
                             ? 'Add your phone number in Edit profile.'
@@ -109,14 +116,28 @@ class _EditProfile extends StatefulWidget {
 
 class _EditProfileState extends State<_EditProfile> {
   final form = GlobalKey<FormState>();
-  late final name = TextEditingController(text: widget.repo.account!.name);
-  late final phone = TextEditingController(text: widget.repo.account!.phone);
+  late final name = TextEditingController(text: widget.repo.account?.name ?? '');
+  late final phone = TextEditingController(text: widget.repo.account?.phone ?? '');
+  bool busy = false;
 
   @override
   void dispose() {
     name.dispose();
     phone.dispose();
     super.dispose();
+  }
+
+  Future<void> save() async {
+    if (busy || !form.currentState!.validate()) return;
+    setState(() => busy = true);
+    try {
+      await runAction(context, () async {
+        await widget.repo.updateProfile(name.text, phone.text);
+        if (mounted) Navigator.pop(context);
+      }, 'Profile updated.');
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
   }
 
   @override
@@ -142,14 +163,8 @@ class _EditProfileState extends State<_EditProfile> {
             ),
             const SizedBox(height: 12),
             FilledButton(
-              onPressed: () {
-                if (!form.currentState!.validate()) return;
-                runAction(context, () async {
-                  await widget.repo.updateProfile(name.text, phone.text);
-                  if (context.mounted) Navigator.pop(context);
-                }, 'Profile updated.');
-              },
-              child: const Text('Save profile'),
+              onPressed: busy ? null : save,
+              child: Text(busy ? 'Saving…' : 'Save profile'),
             ),
           ],
         ),
@@ -167,11 +182,22 @@ class NotificationsScreen extends StatelessWidget {
     listenable: repo,
     builder: (context, _) {
       if (repo.account == null) return const SizedBox.shrink();
+      final live = repo is LiveVertexSession ? repo as LiveVertexSession : null;
+      final loading = live?.isLoading(DataFeed.inbox) ?? false;
+      final error = live?.feedError(DataFeed.inbox);
       final notices = repo.notices;
       return SubPage(
         title: 'Notifications',
         children: [
-          if (notices.isEmpty)
+          if (loading && notices.isEmpty)
+            const LoadingState(label: 'Loading notifications…')
+          else if (error != null && notices.isEmpty)
+            EmptyState(
+              icon: Icons.cloud_off_outlined,
+              title: 'Could not load notifications',
+              body: error,
+            )
+          else if (notices.isEmpty)
             const EmptyState(
               icon: Icons.notifications_none,
               title: 'You’re all caught up',
@@ -193,7 +219,7 @@ class NotificationsScreen extends StatelessWidget {
                     notice.read
                         ? Icons.notifications_none
                         : Icons.notifications_active_outlined,
-                    color: brandGreen,
+                    color: context.vxAccent,
                   ),
                   title: Text(
                     notice.title,

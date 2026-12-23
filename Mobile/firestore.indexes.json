@@ -19,6 +19,10 @@
     { "collectionGroup": "ratings", "queryScope": "COLLECTION", "fields": [
       { "fieldPath": "fieldId", "order": "ASCENDING" },
       { "fieldPath": "createdAt", "order": "DESCENDING" }
+    ] },
+    { "collectionGroup": "moderationEvents", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "recipientId", "order": "ASCENDING" },
+      { "fieldPath": "createdAt", "order": "DESCENDING" }
     ] }
   ],
   "fieldOverrides": [

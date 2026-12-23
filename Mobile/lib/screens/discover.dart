@@ -65,18 +65,23 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final live = widget.repo is LiveVertexSession
+        ? widget.repo as LiveVertexSession
+        : null;
+    final catalogueLoading = live?.isLoading(DataFeed.catalogue) ?? false;
+    final catalogueError = live?.feedError(DataFeed.catalogue);
     final fields = widget.repo.discover(current);
     final searching = search.text.isNotEmpty || sport != null || filtered;
     return PageBody(
       children: [
-        const Row(
+        Row(
           children: [
-            Icon(Icons.location_on_rounded, size: 18, color: brandGreen),
-            SizedBox(width: 5),
+            Icon(Icons.location_on_rounded, size: 18, color: context.vxAccent),
+            const SizedBox(width: 5),
             Text(
               'EGYPT',
               style: TextStyle(
-                color: brandGreen,
+                color: context.vxAccent,
                 fontWeight: FontWeight.w900,
                 letterSpacing: 1.6,
                 fontSize: 12,
@@ -198,8 +203,10 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               tooltip: 'Filters',
               style: IconButton.styleFrom(
                 minimumSize: const Size(50, 50),
-                backgroundColor: filtered ? softGreen : white,
-                side: const BorderSide(color: line),
+                backgroundColor: filtered
+                    ? context.vxSoftGreen
+                    : context.vxSurface,
+                side: BorderSide(color: context.vxLine),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -237,11 +244,20 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         const SizedBox(height: 18),
         SectionHeading(
           searching ? 'Matching fields' : 'Find a field',
-          caption:
-              '${fields.length} ${fields.length == 1 ? 'venue listing' : 'venue listings'}',
+          caption: catalogueLoading
+              ? 'Loading venue listings…'
+              : '${fields.length} ${fields.length == 1 ? 'venue listing' : 'venue listings'}',
         ),
         const SizedBox(height: 10),
-        if (fields.isEmpty)
+        if (catalogueLoading && fields.isEmpty)
+          const LoadingState(label: 'Loading available fields…')
+        else if (catalogueError != null && fields.isEmpty)
+          EmptyState(
+            icon: Icons.cloud_off_outlined,
+            title: 'Could not load fields',
+            body: catalogueError,
+          )
+        else if (fields.isEmpty)
           EmptyState(
             icon: Icons.search_off,
             title: 'No fields found',
@@ -288,8 +304,8 @@ class FieldGrid extends StatelessWidget {
     gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
       maxCrossAxisExtent: MediaQuery.sizeOf(context).width < 640 ? 600 : 390,
       mainAxisExtent: MediaQuery.textScalerOf(context).scale(14) > 21
-          ? 300
-          : 247,
+          ? 368
+          : 312,
       crossAxisSpacing: 14,
       mainAxisSpacing: 14,
     ),
@@ -324,6 +340,13 @@ class FavoritesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final live = repo is LiveVertexSession ? repo as LiveVertexSession : null;
+    final loading =
+        (live?.isLoading(DataFeed.favorites) ?? false) ||
+        (live?.isLoading(DataFeed.catalogue) ?? false);
+    final error =
+        live?.feedError(DataFeed.favorites) ??
+        live?.feedError(DataFeed.catalogue);
     final saved = repo.favorites;
     return PageBody(
       children: [
@@ -332,7 +355,15 @@ class FavoritesScreen extends StatelessWidget {
           caption: 'Keep your favorite places to play in one spot.',
         ),
         const SizedBox(height: 16),
-        if (saved.isEmpty)
+        if (loading && saved.isEmpty)
+          const LoadingState(label: 'Loading saved fields…')
+        else if (error != null && saved.isEmpty)
+          EmptyState(
+            icon: Icons.cloud_off_outlined,
+            title: 'Could not load saved fields',
+            body: error,
+          )
+        else if (saved.isEmpty)
           EmptyState(
             icon: Icons.favorite_border,
             title: 'No saved fields yet',

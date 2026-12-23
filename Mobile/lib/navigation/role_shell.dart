@@ -7,7 +7,6 @@ import '../screens/owner.dart';
 import '../screens/profile.dart';
 import '../screens/reservations.dart';
 import '../services/vertex_repository.dart';
-import '../theme/vertex_theme.dart';
 import '../widgets/common.dart';
 
 class RoleShell extends StatefulWidget {
@@ -54,7 +53,8 @@ class _RoleShellState extends State<RoleShell> {
         Role.owner => const [
           NavigationDestination(
             icon: Icon(Icons.dashboard_outlined),
-            label: 'Overview',
+            selectedIcon: Icon(Icons.dashboard),
+            label: 'Dashboard',
           ),
           NavigationDestination(
             icon: Icon(Icons.stadium_outlined),
@@ -71,15 +71,23 @@ class _RoleShellState extends State<RoleShell> {
         ],
         Role.admin => const [
           NavigationDestination(
+            icon: Icon(Icons.dashboard_outlined),
+            selectedIcon: Icon(Icons.dashboard),
+            label: 'Dashboard',
+          ),
+          NavigationDestination(
             icon: Icon(Icons.group_outlined),
-            label: 'Accounts',
+            selectedIcon: Icon(Icons.group),
+            label: 'Users',
           ),
           NavigationDestination(
             icon: Icon(Icons.stadium_outlined),
+            selectedIcon: Icon(Icons.stadium),
             label: 'Fields',
           ),
           NavigationDestination(
             icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
             label: 'Profile',
           ),
         ],
@@ -106,6 +114,11 @@ class _RoleShellState extends State<RoleShell> {
           ProfileScreen(repo: repo),
         ],
         Role.admin => [
+          AdminDashboard(
+            repo: repo,
+            openUsers: () => select(1),
+            openFields: () => select(2),
+          ),
           AdminAccounts(repo: repo),
           AdminFields(repo: repo),
           ProfileScreen(repo: repo),
@@ -119,16 +132,7 @@ class _RoleShellState extends State<RoleShell> {
             child: Brand(),
           ),
           actions: [
-            if (widget.role != Role.player &&
-                MediaQuery.sizeOf(context).width >= 460)
-              Padding(
-                padding: const EdgeInsets.only(right: 4),
-                child: Tag(
-                  widget.role == Role.owner ? 'Field owner' : 'Admin',
-                  color: white,
-                  foreground: muted,
-                ),
-              ),
+            const ThemeToggleButton(),
             IconButton(
               tooltip: 'Notifications',
               onPressed: () =>
@@ -138,7 +142,7 @@ class _RoleShellState extends State<RoleShell> {
                 child: const Icon(Icons.notifications_none_rounded),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 8),
           ],
         ),
         body: SafeArea(

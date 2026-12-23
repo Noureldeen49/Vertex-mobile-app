@@ -50,14 +50,16 @@ class FieldCard extends StatelessWidget {
                   VenueImage(
                     photo: field.photos.firstOrNull,
                     sport: field.sport,
+                    fit: BoxFit.contain,
+                    backgroundColor: deepGreen,
                   ),
                   Positioned(
                     top: 12,
                     left: 12,
                     child: Tag(
                       field.sport.label,
-                      color: white,
-                      foreground: ink,
+                      color: context.vxSurface.withValues(alpha: 0.94),
+                      foreground: context.vxInk,
                       icon: sportIcon(field.sport),
                     ),
                   ),
@@ -69,8 +71,12 @@ class FieldCard extends StatelessWidget {
                           ? 'Remove ${field.name} from saved'
                           : 'Save ${field.name}',
                       style: IconButton.styleFrom(
-                        backgroundColor: white,
-                        foregroundColor: saved ? brandGreen : ink,
+                        backgroundColor: context.vxSurface.withValues(
+                          alpha: 0.94,
+                        ),
+                        foregroundColor: saved
+                            ? context.vxAccent
+                            : context.vxInk,
                       ),
                       onPressed: () => runAction(
                         context,
@@ -114,14 +120,14 @@ class FieldCard extends StatelessWidget {
                   const SizedBox(height: 3),
                   Row(
                     children: [
-                      const Icon(Icons.place_outlined, color: muted, size: 15),
+                      Icon(Icons.place_outlined, color: context.vxMuted, size: 15),
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
                           venue.location,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: muted, fontSize: 12),
+                          style: TextStyle(color: context.vxMuted, fontSize: 12),
                         ),
                       ),
                     ],
@@ -134,7 +140,7 @@ class FieldCard extends StatelessWidget {
                           field.type,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: muted, fontSize: 12),
+                          style: TextStyle(color: context.vxMuted, fontSize: 12),
                         ),
                       ),
                       Flexible(

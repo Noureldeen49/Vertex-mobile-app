@@ -4,7 +4,7 @@ The Firebase Authentication UID identifies an account. Firestore uses the same U
 
 | Path | Stored data and access |
 | --- | --- |
-| `users/{uid}` | Name, sign-in email, phone, role, verification display flag, ban, warning count, optional latest warning and inbox read timestamp. Self and admins can read profiles. Customer and owner roles are self-selectable at signup. A trusted operator provisions admins. Rules check email verification from the Auth token. |
+| `users/{uid}` | Name, sign-in email, phone, role, verification display flag, ban, warning count, optional latest warning, optional `restrictionReason` (≤ 280 chars) and `restrictedAt` timestamp, and inbox read timestamp. Self and admins can read profiles (allowing restricted users to read their restriction reason while `active()` denies protected collections). Customer and owner roles are self-selectable at signup. A trusted operator provisions admins. Rules check email verification from the Auth token. |
 | `users/{uid}/favorites/{fieldId}` | Owner-scoped to the current Customer account. A server timestamp records when it was saved. Removing a favorite deletes this document. |
 | `ownerDirectory/{uid}` | Contains only active status. Registration and Admin ban or unban update directory status with the corresponding profile in the same commit. Customer catalogue queries are scoped to active owners. |
 | `facilities/{facilityId}` | Owner ID, address, governorate, district, coordinates, amenities and supported sports. `sportCounts.football` and `sportCounts.padel` count assigned active and inactive fields. `sportChange` identifies the field whose creation, reassignment or removal changed the counts in the same commit. |
@@ -13,6 +13,7 @@ The Firebase Authentication UID identifies an account. Firestore uses the same U
 | `calendars/{fieldId}_{civilDateMillis}` | Anonymous occupancy mask for one field and Cairo date, with the last booking ID and change time for transaction validation. The mask uses `0` for free, `1` for a reservation and `2` for a block. Real-minute coordinates handle Cairo clock changes. It contains no customer contact or reservation price. |
 | `bookingEvents/{bookingId}_{revision}` | Reservation confirmation, rescheduling, cancellation and late-cancellation events, with member UIDs, field display name, slot and event time. Each event is readable by the Customer and owner. The inbox shows up to 100 events and uses a per-profile read watermark. |
 | `ratings/{bookingId}` | One record for an eligible completed booking, with field ID, stars, comment and timestamp. The transaction marks the booking rated and increments the field's rating count and sum. The details page shows up to 50 recent reviews. |
+| `moderationEvents/{eventId}` | Immutable, append-only audit records created atomically by verified Admins during `ban`, `unban`, and FR20-eligible `removeField` actions. Stores `targetType`, `targetId`, `recipientId`, `action`, `reason` (1–280 chars), `actorId`, and `createdAt` (`request.time`). Readable by Admins and the active affected `recipientId` only; updates and deletes are denied. |
 
 ## Transactions and rules
 
@@ -28,7 +29,7 @@ Photos use Firestore byte values or approved bundled assets. New images are deco
 
 ## Indexes
 
-The five deployed composite indexes cover `fields` by owner and status, separate Customer and owner `bookings` by start time, `bookingEvents` by member and event time, and `ratings` by field and creation time. The daily calendar query and Admin name ordering use Firestore single-field indexes. Masks, photos and free-text field rules are excluded from indexing. [Index configuration](firestore.indexes.json)
+The six deployed composite indexes cover `fields` by owner and status, separate Customer and owner `bookings` by start time, `bookingEvents` by member and event time, `ratings` by field and creation time, and `moderationEvents` by `recipientId` and `createdAt`. The daily calendar query and Admin name ordering use Firestore single-field indexes. Masks, photos and free-text field rules are excluded from indexing. [Index configuration](firestore.indexes.json)
 
 
 ## Manual QA additions

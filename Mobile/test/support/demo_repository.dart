@@ -121,7 +121,14 @@ class DemoRepository extends ChangeNotifier
         credentials.$2 != _hash(credentials.$1, password)) {
       _fail('Email or password is incorrect.');
     }
-    if (user.banned) _fail('This account is restricted.');
+    if (user.banned) {
+      final reason = user.restrictionReason.trim();
+      _fail(
+        reason.isNotEmpty
+            ? 'This account is restricted. Reason: $reason'
+            : 'This account is restricted.',
+      );
+    }
     _sessionMessage = null;
     _current = user.id;
     debugPrint('VERTEX demo session opened.');
@@ -715,38 +722,72 @@ class DemoRepository extends ChangeNotifier
   }
 
   @override
-  void setBan(String id, bool banned) {
+  List<ModerationEvent> moderationHistory({String? targetId}) => [
+    for (final event in _moderation)
+      if (targetId == null || event.targetId == targetId) event,
+  ];
+
+  final _moderation = <ModerationEvent>[];
+
+  @override
+  void setBan(String id, bool banned, {String reason = ''}) {
     _require(Role.admin);
-    _ban(id, banned);
+    _ban(id, banned, reason: reason);
     notifyListeners();
   }
 
-  void _ban(String id, bool banned, {bool automatic = false}) {
+  void _ban(String id, bool banned, {bool automatic = false, String reason = ''}) {
     final user = _users[id];
     if (user == null || user.role == Role.admin) {
       _fail('This account cannot be moderated.');
     }
+    final note = reason.trim().isNotEmpty
+        ? reason.trim()
+        : automatic
+        ? 'Three late cancellations triggered a restriction.'
+        : banned
+        ? 'Account restricted by administrator.'
+        : 'Account restored by administrator.';
     _users[id] = user.copyWith(
       banned: banned,
       warnings: banned ? user.warnings : 0,
+      restrictionReason: banned ? note : '',
+      restrictedAt: banned ? now : null,
+      clearRestrictedAt: !banned,
+    );
+    _moderation.insert(
+      0,
+      ModerationEvent(
+        id: _id('mod-'),
+        targetType: 'user',
+        targetId: id,
+        recipientId: id,
+        action: automatic
+            ? 'autoBan'
+            : banned
+            ? 'ban'
+            : 'unban',
+        reason: note,
+        actorId: _current ?? 'system',
+        createdAt: now,
+      ),
     );
     _notify(
       id,
       banned ? 'Account restricted' : 'Account restored',
-      automatic
-          ? 'Three late cancellations triggered a restriction.'
-          : 'An administrator updated your account status.',
+      note,
     );
     if (banned && _current == id) {
-      _sessionMessage =
-          'Your account is restricted after three late cancellations.';
+      _sessionMessage = automatic
+          ? 'Your account is restricted after three late cancellations.'
+          : 'This account is restricted. Reason: $note';
       _current = null;
     }
   }
 
   @override
-  void removeField(String id) {
-    _require(Role.admin);
+  void removeField(String id, {String reason = ''}) {
+    final admin = _require(Role.admin);
     final f = field(id);
     final reviews = ratings(id);
     if (f.status == FieldStatus.removed ||
@@ -754,7 +795,25 @@ class DemoRepository extends ChangeNotifier
         reviews.fold(0, (sum, r) => sum + r.stars) >= reviews.length * 2) {
       _fail('Removal requires at least 10 ratings and an average below 2.');
     }
+    final note = reason.trim().isNotEmpty
+        ? reason.trim()
+        : 'Field removed after rating threshold review.';
+    final ownerId = _owner(f).id;
     _fields[id] = f.withStatus(FieldStatus.removed);
+    _moderation.insert(
+      0,
+      ModerationEvent(
+        id: _id('mod-'),
+        targetType: 'field',
+        targetId: id,
+        recipientId: ownerId,
+        action: 'removeField',
+        reason: note,
+        actorId: admin.id,
+        createdAt: now,
+      ),
+    );
+    _notify(ownerId, 'Field removed', '${f.name} · $note');
     notifyListeners();
   }
 }

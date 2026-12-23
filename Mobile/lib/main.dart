@@ -60,64 +60,105 @@ class _FirebaseStartup extends StatefulWidget {
 
 class _FirebaseStartupState extends State<_FirebaseStartup> {
   late final Future<FirebaseVertexRepository> startup = _openFirebase();
+  final ThemeController themeController = ThemeController();
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<FirebaseVertexRepository>(
-    future: startup,
-    builder: (context, snapshot) {
-      final repo = snapshot.data;
-      if (repo == null) {
-        return MaterialApp(
-          theme: vertexTheme(),
-          home: Scaffold(
-            body: Center(
-              child: snapshot.hasError
-                  ? Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Text(switch (snapshot.error) {
-                        final VertexException error => error.message,
-                        _ => 'VERTEX could not connect to Firebase. Check the configuration and restart.',
-                      }),
-                    )
-                  : const Brand(height: 45),
-            ),
-          ),
-        );
-      }
-      return StreamBuilder<User?>(
-        stream: repo.auth.authStateChanges(),
-        builder: (_, authSnapshot) {
-          if (authSnapshot.connectionState == ConnectionState.waiting) {
+  void initState() {
+    super.initState();
+    themeController.load();
+  }
+
+  @override
+  void dispose() {
+    themeController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ThemeScope(
+    controller: themeController,
+    child: ListenableBuilder(
+      listenable: themeController,
+      builder: (context, _) => FutureBuilder<FirebaseVertexRepository>(
+        future: startup,
+        builder: (context, snapshot) {
+          final repo = snapshot.data;
+          if (repo == null) {
             return MaterialApp(
+              debugShowCheckedModeBanner: false,
               theme: vertexTheme(),
-              home: const Scaffold(
-                backgroundColor: white,
-                body: Center(child: Brand(height: 45)),
-              ),
+              darkTheme: vertexDarkTheme(),
+              themeMode: themeController.mode,
+              home: snapshot.hasError
+                  ? Scaffold(
+                      body: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Text(switch (snapshot.error) {
+                            final VertexException error => error.message,
+                            _ => 'VERTEX could not connect to Firebase. Check the configuration and restart.',
+                          }),
+                        ),
+                      ),
+                    )
+                  : const BrandedLoadingScreen(label: 'Starting VERTEX…'),
             );
           }
-          return VertexApp(repository: repo);
+          // FirebaseVertexRepository already listens to auth.authStateChanges()
+          // and exposes unified loading/error state to _SessionGate.
+          return VertexApp(
+            repository: repo,
+            themeController: themeController,
+          );
         },
-      );
-    },
+      ),
+    ),
   );
 }
 
-class VertexApp extends StatelessWidget {
+class VertexApp extends StatefulWidget {
   const VertexApp({
     super.key,
     required this.repository,
     this.splashDuration = const Duration(milliseconds: 420),
+    this.themeController,
   });
   final VertexRepository repository;
   final Duration splashDuration;
+  final ThemeController? themeController;
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    title: 'VERTEX · Sports Field Booking',
-    debugShowCheckedModeBanner: false,
-    theme: vertexTheme(),
-    home: _SessionGate(repo: repository, duration: splashDuration),
+  State<VertexApp> createState() => _VertexAppState();
+}
+
+class _VertexAppState extends State<VertexApp> {
+  ThemeController? _ownedController;
+  ThemeController get _controller =>
+      widget.themeController ?? (_ownedController ??= ThemeController());
+
+  @override
+  void dispose() {
+    _ownedController?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ThemeScope(
+    controller: _controller,
+    child: ListenableBuilder(
+      listenable: _controller,
+      builder: (context, _) => MaterialApp(
+        title: 'VERTEX · Sports Field Booking',
+        debugShowCheckedModeBanner: false,
+        theme: vertexTheme(),
+        darkTheme: vertexDarkTheme(),
+        themeMode: _controller.mode,
+        home: _SessionGate(
+          repo: widget.repository,
+          duration: widget.splashDuration,
+        ),
+      ),
+    ),
   );
 }
 
@@ -157,10 +198,7 @@ class _SessionGateState extends State<_SessionGate> {
       final repo = widget.repo;
       final live = repo is LiveVertexSession ? repo as LiveVertexSession : null;
       if (!ready || live?.loading == true) {
-        return const Scaffold(
-          backgroundColor: white,
-          body: Center(child: Brand(height: 45)),
-        );
+        return const BrandedLoadingScreen(label: 'Loading your session…');
       }
       if (live?.connectionError case final error?) {
         return Scaffold(

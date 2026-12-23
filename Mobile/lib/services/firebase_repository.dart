@@ -27,6 +27,7 @@ class FirebaseVertexRepository extends ChangeNotifier
   StreamSubscription<DocumentSnapshot<RecordData>>? _profileEvents;
   final _feedTimeouts = <String, Timer>{};
   final _feedErrors = <String, String>{};
+  final _loadedFeeds = <String>{};
   final _watchTokens = <String, Object>{};
   final _invalidCalendars = <DateTime, Set<String>>{};
   final _invalidSources = <String>{};
@@ -45,12 +46,17 @@ class FirebaseVertexRepository extends ChangeNotifier
   List<RecordData> _blocks = [];
   Set<String> _favorites = {};
   List<VertexNotice> _events = [];
+  List<ModerationEvent> _moderation = [];
   Account? _account;
   User? _user;
   DateTime? _readAt;
   String? _sessionMessage;
   String? _connectionError;
   bool _loading = true;
+  bool _registering = false;
+  bool _loggingIn = false;
+  bool _verifying = false;
+  bool _awaitingServerProfile = false;
   int _generation = 0;
 
   @override
@@ -72,6 +78,59 @@ class FirebaseVertexRepository extends ChangeNotifier
       (_invalidSources.isEmpty
           ? null
           : 'Some records could not be displayed because their data is invalid.');
+
+  bool _keyPending(String key) =>
+      !_loadedFeeds.contains(key) && !_feedErrors.containsKey(key);
+
+  @override
+  bool isLoading(DataFeed feed) {
+    final user = _account;
+    if (user == null || !user.verified) return false;
+    return switch (feed) {
+      DataFeed.catalogue => switch (user.role) {
+        Role.player =>
+          _keyPending('directory') ||
+              (_publicOwners.isNotEmpty &&
+                  _publicOwners.any(
+                    (id) =>
+                        _keyPending('venues:$id') || _keyPending('fields:$id'),
+                  )),
+        Role.owner =>
+          _keyPending('venues:${user.id}') || _keyPending('fields:${user.id}'),
+        Role.admin => _keyPending('venues:all') || _keyPending('fields:all'),
+      },
+      DataFeed.bookings =>
+        user.role != Role.admin && _keyPending('bookings'),
+      DataFeed.inbox => user.role != Role.admin && _keyPending('inbox'),
+      DataFeed.favorites =>
+        user.role == Role.player && _keyPending('favorites'),
+      DataFeed.accounts => user.role == Role.admin && _keyPending('users'),
+      DataFeed.moderation => _keyPending('moderation'),
+    };
+  }
+
+  @override
+  String? feedError(DataFeed feed) {
+    final user = _account;
+    if (user == null || !user.verified) return null;
+    String? firstError(Iterable<String> keys) =>
+        keys.map((key) => _feedErrors[key]).whereType<String>().firstOrNull;
+    return switch (feed) {
+      DataFeed.catalogue => switch (user.role) {
+        Role.player => firstError([
+          'directory',
+          for (final id in _publicOwners) ...['venues:$id', 'fields:$id'],
+        ]),
+        Role.owner => firstError(['venues:${user.id}', 'fields:${user.id}']),
+        Role.admin => firstError(['venues:all', 'fields:all']),
+      },
+      DataFeed.bookings => _feedErrors['bookings'],
+      DataFeed.inbox => _feedErrors['inbox'],
+      DataFeed.favorites => _feedErrors['favorites'],
+      DataFeed.accounts => _feedErrors['users'],
+      DataFeed.moderation => _feedErrors['moderation'],
+    };
+  }
 
   String _calendarFeed(DateTime day) => 'cal:${day.millisecondsSinceEpoch}';
 
@@ -191,6 +250,7 @@ class FirebaseVertexRepository extends ChangeNotifier
     _feeds.clear();
     _watchTokens.clear();
     _feedErrors.clear();
+    _loadedFeeds.clear();
     _invalidSources.clear();
     _invalidCalendars.clear();
     _venues.clear();
@@ -207,6 +267,7 @@ class FirebaseVertexRepository extends ChangeNotifier
     _blocks = [];
     _favorites = {};
     _events = [];
+    _moderation = [];
     _readAt = null;
   }
 
@@ -218,47 +279,86 @@ class FirebaseVertexRepository extends ChangeNotifier
     _account = null;
     _user = user;
     _connectionError = null;
+    _awaitingServerProfile = false;
     _loading = user != null;
     if (user != null) {
-      _profileEvents = _ownProfile(user.uid).snapshots().listen(
-        (snapshot) {
-          if (generation != _generation) return;
-          try {
-            _loadProfile(snapshot.data());
-          } on Object catch (error) {
-            _account = null;
-            _clearData();
-            _failFeed(error);
-          }
-        },
-        onError: (Object error) {
-          if (generation == _generation) _failFeed(error);
-        },
-      );
+      _profileEvents = _ownProfile(user.uid)
+          .snapshots(includeMetadataChanges: true)
+          .listen(
+            (snapshot) {
+              if (generation != _generation) return;
+              try {
+                _loadProfile(
+                  snapshot.data(),
+                  fromCache: snapshot.metadata.isFromCache,
+                );
+              } on Object catch (error) {
+                if (_registering) return;
+                _account = null;
+                _clearData();
+                _failFeed(error);
+              }
+            },
+            onError: (Object error) {
+              if (generation != _generation) return;
+              // During active registration, auth token / profile creation can
+              // briefly race with the initial profile listener.
+              if (_registering) return;
+              _failFeed(error);
+            },
+          );
     }
     notifyListeners();
   }
 
-  void _loadProfile(RecordData? profile) {
+  void _loadProfile(RecordData? profile, {bool fromCache = false}) {
     final user = _user;
-    _loading = false;
-    _connectionError = null;
-    if (user == null || profile == null) {
+    if (user == null) {
+      _loading = false;
+      _connectionError = null;
       _account = null;
       _clearData();
-      _sessionMessage = user == null ? null : 'Your account profile is incomplete. Use Create an account with the same email to finish it.';
+      _sessionMessage = null;
+      _awaitingServerProfile = false;
       notifyListeners();
       return;
     }
+    if (profile == null) {
+      // Wait for active registration transactions or a server-confirmed
+      // snapshot before declaring the profile missing/incomplete.
+      if (_registering || fromCache || _awaitingServerProfile) {
+        _loading = true;
+        _connectionError = null;
+        _sessionMessage = null;
+        notifyListeners();
+        return;
+      }
+      _loading = false;
+      _connectionError = null;
+      _account = null;
+      _clearData();
+      _sessionMessage =
+          'Your account profile is incomplete. Use Create an account with the same email to finish it.';
+      notifyListeners();
+      return;
+    }
+    _awaitingServerProfile = false;
+    _connectionError = null;
     final restored = readAccount(
       user.uid,
       profile,
       verified: user.emailVerified,
     );
     if (restored.banned) {
-      _restrict(restored.warnings);
+      _loading = false;
+      if (_loggingIn) {
+        // Let login() finish cleanly with its own sign-out and error message.
+        return;
+      }
+      _restrict(restored.warnings, reason: restored.restrictionReason);
       return;
     }
+    _loading = false;
     final needFeeds =
         _account == null ||
         !_account!.verified ||
@@ -271,20 +371,24 @@ class FirebaseVertexRepository extends ChangeNotifier
     if (restored.verified && needFeeds) {
       _connectRecords(restored);
       if (profile['verified'] != true) {
+        // Background sync failure must never tear down an active verified session.
         unawaited(
           _ownProfile(user.uid)
               .update({'verified': true})
-              .catchError(_failFeed),
+              .catchError((Object error) => _report('profile-sync', error)),
         );
       }
     }
     notifyListeners();
   }
 
-  void _restrict(int warnings) {
+  void _restrict(int warnings, {String reason = ''}) {
     _account = null;
     _clearData();
-    _sessionMessage = warnings >= 3
+    final trimmed = reason.trim();
+    _sessionMessage = trimmed.isNotEmpty
+        ? 'This account is restricted. Reason: $trimmed'
+        : warnings >= 3
         ? 'Your account is restricted after three late cancellations.'
         : 'This account is restricted.';
     notifyListeners();
@@ -308,6 +412,7 @@ class FirebaseVertexRepository extends ChangeNotifier
     void failed(Object error) {
       if (!isCurrent()) return;
       _feedTimeouts.remove(key)?.cancel();
+      _loadedFeeds.remove(key);
       _report(key.split(':').first, error);
       _feedErrors[key] = _feedMessage(error);
       notifyListeners();
@@ -333,6 +438,7 @@ class FirebaseVertexRepository extends ChangeNotifier
         _feedErrors.remove(key);
         _invalidSources.remove(key);
         read(snap.docs);
+        _loadedFeeds.add(key);
         notifyListeners();
       } on Object catch (error) {
         failed(error);
@@ -344,6 +450,7 @@ class FirebaseVertexRepository extends ChangeNotifier
     _feedTimeouts.remove(key)?.cancel();
     _watchTokens.remove(key);
     _feedErrors.remove(key);
+    _loadedFeeds.remove(key);
     _invalidSources.remove(key);
     _feeds.remove(key)?.cancel();
   }
@@ -439,8 +546,42 @@ class FirebaseVertexRepository extends ChangeNotifier
             ),
         ];
       });
+      _watch(
+        'moderation',
+        db
+            .collection('moderationEvents')
+            .orderBy('createdAt', descending: true)
+            .limit(100),
+        (docs) {
+          _moderation = [
+            for (final doc in docs)
+              ?_decode(
+                'moderation',
+                () => readModerationEvent(doc.id, doc.data()),
+              ),
+          ];
+        },
+      );
       return;
     }
+
+    _watch(
+      'moderation',
+      db
+          .collection('moderationEvents')
+          .where('recipientId', isEqualTo: user.id)
+          .orderBy('createdAt', descending: true)
+          .limit(100),
+      (docs) {
+        _moderation = [
+          for (final doc in docs)
+            ?_decode(
+              'moderation',
+              () => readModerationEvent(doc.id, doc.data()),
+            ),
+        ];
+      },
+    );
 
     final key = user.role == Role.player ? 'customerId' : 'ownerId';
     _watch(
@@ -581,15 +722,26 @@ class FirebaseVertexRepository extends ChangeNotifier
 
   @override
   Future<void> login(String email, String password) => _attempt(() async {
-    final credential = await auth.signInWithEmailAndPassword(
-      email: normalizeEmail(email),
-      password: password,
-    );
-    final profile = await _ownProfile(credential.user!.uid)
-        .get(const GetOptions(source: Source.server));
-    if (profile.data()?['banned'] == true) {
-      await auth.signOut();
-      throw const VertexException('This account is restricted.');
+    _loggingIn = true;
+    try {
+      final credential = await auth.signInWithEmailAndPassword(
+        email: normalizeEmail(email),
+        password: password,
+      );
+      final profile = await _ownProfile(credential.user!.uid)
+          .get(const GetOptions(source: Source.server));
+      final data = profile.data();
+      if (data?['banned'] == true) {
+        final reason = (data?['restrictionReason'] as String? ?? '').trim();
+        await auth.signOut();
+        throw VertexException(
+          reason.isNotEmpty
+              ? 'This account is restricted. Reason: $reason'
+              : 'This account is restricted.',
+        );
+      }
+    } finally {
+      _loggingIn = false;
     }
   });
 
@@ -613,41 +765,64 @@ class FirebaseVertexRepository extends ChangeNotifier
         phoneError(phone) != null) {
       throw const VertexException('Check your registration details.');
     }
-    final signedIn = auth.currentUser;
-    final User user;
-    if (signedIn != null && signedIn.email == address) {
-      user = signedIn;
-    } else {
-      final credentials = await auth.createUserWithEmailAndPassword(
-        email: address,
-        password: password,
-      );
-      user = credentials.user!;
-    }
-    final profile = _ownProfile(user.uid);
-    await db.runTransaction((tx) async {
-      final existing = await tx.get(profile);
-      if (existing.exists) {
-        throw const VertexException('This account already has a profile.');
+    _registering = true;
+    _sessionMessage = null;
+    _connectionError = null;
+    var profileCommitted = false;
+    try {
+      final signedIn = auth.currentUser;
+      final User user;
+      if (signedIn != null && signedIn.email == address) {
+        user = signedIn;
+      } else {
+        final credentials = await auth.createUserWithEmailAndPassword(
+          email: address,
+          password: password,
+        );
+        user = credentials.user!;
       }
-      tx.set(profile, {
+      final profile = _ownProfile(user.uid);
+      final createdData = <String, dynamic>{
         'name': name.trim(),
         'email': address,
         'phone': normalizedPhone(phone)!,
         'role': role.name,
         'banned': false,
         'warnings': 0,
-        'createdAt': FieldValue.serverTimestamp(),
+      };
+      await db.runTransaction((tx) async {
+        final existing = await tx.get(profile);
+        if (existing.exists) {
+          throw const VertexException('This account already has a profile.');
+        }
+        tx.set(profile, {
+          ...createdData,
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+        if (role == Role.owner) {
+          tx.set(_doc('ownerDirectory', user.uid), {'active': true});
+        }
       });
-      if (role == Role.owner) {
-        tx.set(_doc('ownerDirectory', user.uid), {'active': true});
+      profileCommitted = true;
+      _awaitingServerProfile = true;
+      // Prime the session directly so there is no gap between transaction
+      // commit and the Firestore snapshot listener delivering the new doc.
+      if (_user?.uid == user.uid && _account == null) {
+        _loadProfile(createdData);
       }
-    });
-    if (!user.emailVerified) {
-      try {
-        await user.sendEmailVerification();
-      } on FirebaseAuthException {
-        _sessionMessage = 'Verification email could not be sent. Use Resend verification email to retry.';
+      if (!user.emailVerified) {
+        try {
+          await user.sendEmailVerification();
+        } on FirebaseAuthException {
+          _sessionMessage =
+              'Verification email could not be sent. Use Resend verification email to retry.';
+          notifyListeners();
+        }
+      }
+    } finally {
+      _registering = false;
+      if (!profileCommitted && _user != null && _account == null) {
+        _loading = false;
         notifyListeners();
       }
     }
@@ -655,17 +830,23 @@ class FirebaseVertexRepository extends ChangeNotifier
 
   @override
   Future<void> verifyEmail() => _attempt(() async {
-    final user = auth.currentUser;
-    if (user == null) throw const VertexException('Sign in to continue.');
-    await user.reload();
-    final checked = auth.currentUser;
-    if (checked?.emailVerified != true) {
-      throw const VertexException(
-        'Open the link in your inbox before checking verification.',
-      );
+    if (_verifying) return;
+    _verifying = true;
+    try {
+      final user = auth.currentUser;
+      if (user == null) throw const VertexException('Sign in to continue.');
+      await user.reload();
+      final checked = auth.currentUser;
+      if (checked?.emailVerified != true) {
+        throw const VertexException(
+          'Open the link in your inbox before checking verification.',
+        );
+      }
+      await checked!.getIdToken(true);
+      _openSession(checked);
+    } finally {
+      _verifying = false;
     }
-    await checked!.getIdToken(true);
-    _openSession(checked);
   });
 
   @override
@@ -878,10 +1059,23 @@ class FirebaseVertexRepository extends ChangeNotifier
 
   @override
   List<VertexNotice> get notices {
-    for (final notice in _events) {
+    final combined = <VertexNotice>[
+      ..._events,
+      for (final event in _moderation)
+        if (_account?.role == Role.admin || event.recipientId == _account?.id)
+          VertexNotice(
+            'mod_${event.id}',
+            event.actionLabel,
+            event.reason.trim().isEmpty
+                ? 'Account status updated.'
+                : event.reason.trim(),
+            event.createdAt,
+          ),
+    ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    for (final notice in combined) {
       notice.read = _readAt != null && !_readAt!.isBefore(notice.createdAt);
     }
-    return List.unmodifiable(_events);
+    return List.unmodifiable(combined);
   }
 
   VertexNotice _notice(String id, RecordData data, DateTime created) {
@@ -1022,38 +1216,77 @@ class FirebaseVertexRepository extends ChangeNotifier
       .toList();
 
   @override
-  Future<void> setBan(String id, bool banned) => _attempt(() async {
-    _require(Role.admin);
-    final target = _accounts.firstWhere((user) => user.id == id);
-    final batch = db.batch();
-    batch.update(_ownProfile(id), {
-      'banned': banned,
-      if (!banned) 'warnings': 0,
-    });
-    if (target.role == Role.owner) {
-      batch.set(_doc('ownerDirectory', id), {'active': !banned});
-    }
-    await batch.commit();
-  });
+  List<ModerationEvent> moderationHistory({String? targetId}) => [
+    for (final event in _moderation)
+      if (targetId == null || event.targetId == targetId) event,
+  ];
 
   @override
-  Future<void> removeField(String id) => _attempt(() async {
-    _require(Role.admin);
-    final field = _doc('fields', id);
-    await db.runTransaction((transaction) async {
-      final current = (await transaction.get(field)).data();
-      if (current == null || current['status'] == FieldStatus.removed.name) {
-        throw const VertexException(
-          'This field is no longer eligible for removal.',
-        );
-      }
-      transaction.update(field, {'status': 'removed'});
-      transaction.update(
-        _doc('facilities', current['facilityId'] as String),
-        _facilitySportChange(id, from: current['sport'] as String),
-      );
-    });
-  });
+  Future<void> setBan(String id, bool banned, {String reason = ''}) =>
+      _attempt(() async {
+        final admin = _require(Role.admin);
+        final target = _accounts.firstWhere((user) => user.id == id);
+        final note = reason.trim().isNotEmpty
+            ? reason.trim()
+            : banned
+            ? 'Account restricted by administrator.'
+            : 'Account restored by administrator.';
+        final boundedNote = note.length > 280 ? note.substring(0, 280) : note;
+        final batch = db.batch();
+        batch.update(_ownProfile(id), {
+          'banned': banned,
+          'restrictionReason': banned ? boundedNote : '',
+          'restrictedAt': banned ? FieldValue.serverTimestamp() : null,
+          if (!banned) 'warnings': 0,
+        });
+        if (target.role == Role.owner) {
+          batch.set(_doc('ownerDirectory', id), {'active': !banned});
+        }
+        batch.set(db.collection('moderationEvents').doc(), {
+          'targetType': 'user',
+          'targetId': id,
+          'recipientId': id,
+          'action': banned ? 'ban' : 'unban',
+          'reason': boundedNote,
+          'actorId': admin.id,
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+        await batch.commit();
+      });
+
+  @override
+  Future<void> removeField(String id, {String reason = ''}) =>
+      _attempt(() async {
+        final admin = _require(Role.admin);
+        final note = reason.trim().isNotEmpty
+            ? reason.trim()
+            : 'Field removed after rating threshold review.';
+        final boundedNote = note.length > 280 ? note.substring(0, 280) : note;
+        final field = _doc('fields', id);
+        await db.runTransaction((transaction) async {
+          final current = (await transaction.get(field)).data();
+          if (current == null ||
+              current['status'] == FieldStatus.removed.name) {
+            throw const VertexException(
+              'This field is no longer eligible for removal.',
+            );
+          }
+          transaction.update(field, {'status': 'removed'});
+          transaction.update(
+            _doc('facilities', current['facilityId'] as String),
+            _facilitySportChange(id, from: current['sport'] as String),
+          );
+          transaction.set(db.collection('moderationEvents').doc(), {
+            'targetType': 'field',
+            'targetId': id,
+            'recipientId': current['ownerId'] as String,
+            'action': 'removeField',
+            'reason': boundedNote,
+            'actorId': admin.id,
+            'createdAt': FieldValue.serverTimestamp(),
+          });
+        });
+      });
 
   @override
   void dispose() {

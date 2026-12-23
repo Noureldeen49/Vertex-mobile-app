@@ -68,6 +68,29 @@ Account readAccount(String id, RecordData data, {bool verified = true}) =>
       warnings: data['warnings'] as int,
       banned: data['banned'] as bool,
       verified: verified,
+      restrictionReason: data['restrictionReason'] as String? ?? '',
+      restrictedAt: data['restrictedAt'] is Timestamp
+          ? (data['restrictedAt'] as Timestamp).toDate().toUtc()
+          : null,
+    );
+
+ModerationEvent readModerationEvent(String id, RecordData data) =>
+    ModerationEvent(
+      id: id,
+      targetType: switch (data['targetType']) {
+        'user' || 'field' => data['targetType'] as String,
+        _ => throw const FormatException('Unknown moderation target'),
+      },
+      targetId: nonEmpty(data['targetId']),
+      recipientId: nonEmpty(data['recipientId']),
+      action: switch (data['action']) {
+        'ban' || 'unban' || 'removeField' || 'autoBan' =>
+          data['action'] as String,
+        _ => throw const FormatException('Unknown moderation action'),
+      },
+      reason: data['reason'] as String? ?? '',
+      actorId: nonEmpty(data['actorId']),
+      createdAt: fromTimestamp(data['createdAt']),
     );
 
 Facility readFacility(String id, RecordData data) => Facility(

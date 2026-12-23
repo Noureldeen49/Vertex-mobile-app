@@ -10,19 +10,20 @@ VERTEX is a cross-platform Flutter application for discovering, booking, and man
 
 ## Key Features
 
-- **Unified Branded Authentication** — Email/password sign-in, public registration for Player and Field Owner accounts, email verification, password reset, canonical Egyptian/international phone validation, and persistent role-based session routing.
-- **Sports Field Discovery & Filtering** — Search and filter football pitches and padel courts by sport, governorate, district, format, date, and Cairo time slot, with venue galleries and saved favorites.
+- **Unified Branded Authentication** — Email/password sign-in over a local stadium pitch background (`Mobile/assets/branding/login-background.jpg`) with a translucent dark-glass card, public registration for Player and Field Owner accounts, email verification, password reset, canonical Egyptian/international phone validation, and persistent role-based session routing with branded loading states.
+- **Global Light & Dark Mode** — Centralized theme management (`ThemeController`/`ThemeScope`) with persistent preference across restarts (Web `localStorage` and Android `SharedPreferences`), a theme-aware transparent wordmark in Dark Mode, and a moon/sun toggle beside the notification bell across Player, Field Owner, and Admin headers.
+- **Sports Field Discovery & Filtering** — Search and filter football pitches and padel courts by sport, governorate, district, format, date, and Cairo time slot, with `BoxFit.contain` venue images across Discover, Saved, and redesigned Field Details.
 - **Interactive Location & Directions** — Field Owners pick and reposition facility entrance pins on an OpenStreetMap-powered map (`flutter_map`); Players view amenities, full addresses, and open external directions from saved coordinates.
-- **Atomic Multi-Slot Reservations** — Players select a start time and consecutive available slots. Bookings, per-minute Cairo calendar occupancy masks (`calendars`), and reservation inbox events (`bookingEvents`) are committed atomically via Firestore transactions with server-enforced conflict rejection.
+- **Direct Consecutive Multi-Slot Reservations** — Players tap consecutive available time slots directly to create one multi-hour reservation with live duration, total price, and deposit calculation. Bookings, per-minute Cairo calendar occupancy masks (`calendars`), and reservation inbox events (`bookingEvents`) are committed atomically via Firestore transactions with server-enforced conflict rejection.
 - **Rescheduling, Cancellations & Warnings** — Players can reschedule while preserving duration and archived booking terms. Early cancellations release slots cleanly; late cancellations (within the 24-hour cutoff) record warnings and automatically restrict accounts on the third warning.
 - **External Venue Deposits** — Deposit rules and deadlines are snapshot at booking confirmation; optional deposits and payments are arranged directly with venues outside VERTEX.
-- **Ratings & Moderation** — Players rate completed bookings once. Administrators can review ratings, remove eligible listings while preserving historical records, and ban/restore accounts.
-- **Facility & Field Management** — Field Owners manage facilities, supported sports invariants, amenities (up to 16 chips/custom values), weekly opening hours, slot durations, pricing, slot blocks, and resized JPEG field photos (up to 3 photos, ≤ 200 KB each, stored inline as Firestore byte values).
-- **In-App Reservation Inbox** — Real-time confirmation, reschedule, cancellation, and late-cancellation warning notifications for both Players and Field Owners.
+- **Ratings, Moderation & Audit Trail** — Players rate completed bookings once. Administrators use a dedicated four-tab workspace (`Dashboard`, `Users`, `Fields`, `Profile`) with real statistics, search/filters, desktop `DataTable` views, and reason-required confirmation dialogs for bans, restorations, and FR20-eligible field removals (≥ 10 ratings, avg < 2.0). Actions write immutable `moderationEvents` records and surface restriction reasons securely to banned users.
+- **Facility & Field Management** — Field Owners manage facilities from a 2×2 statistics Dashboard, configure supported sports invariants and icon-assisted amenities (up to 16 chips/custom values), weekly opening hours, slot durations, pricing, slot blocks, and resized JPEG field photos (up to 3 photos, ≤ 200 KB each, stored inline as Firestore byte values).
+- **In-App Notifications Inbox** — Real-time confirmation, reschedule, cancellation, late-cancellation warning, and moderation notifications (with reason and date) for authorized recipients.
 
 ### Branding & Palette
 
-VERTEX preserves its original wordmark (`Mobile/assets/branding/vertex-lockup.png`) and visual identity across web and Android:
+VERTEX preserves its original wordmark (`Mobile/assets/branding/vertex-lockup.png` in Light Mode and transparent `Mobile/assets/branding/vertex-lockup-dark.png` in Dark Mode) and visual identity across web and Android:
 
 | Role | HEX |
 | --- | --- |
@@ -58,7 +59,7 @@ VERTEX preserves its original wordmark (`Mobile/assets/branding/vertex-lockup.pn
 | --- | --- | --- |
 | **Player (Customer)** | Public self-registration (with email verification) | Discover and filter football & padel fields, inspect galleries/amenities/locations, save favorites, book single or consecutive slots with immediate confirmation, reschedule or cancel reservations, rate completed bookings, manage profile & phone number, view booking notifications. |
 | **Field Owner** | Public self-registration (with email verification) | View facility and booking dashboards, create/edit facilities (supported sports, address, map pin, amenities), create/edit/deactivate fields (pricing, weekly hours, slot duration, deposit terms, rules, up to 3 photos), block/unblock time slots, view authorized customer contact details on bookings, cancel overdue unpaid reservations, receive booking events. |
-| **Administrator** | Provisioned by a trusted Firebase project operator (`users/{uid}` with `role: 'admin'`) | Review registered user accounts and field listings, ban and restore accounts (synced with `ownerDirectory`), inspect facility details and rating thresholds, remove eligible fields while preserving booking history. |
+| **Administrator** | Provisioned by a trusted Firebase project operator (`users/{uid}` with `role: 'admin'`) | View real-time platform statistics on `Dashboard`, search/filter registered `Users` and `Fields` (mobile cards and desktop tables), ban and restore accounts with required reasons (synced with `ownerDirectory`, `restrictionReason`, and `restrictedAt`), inspect facility details and FR20 rating thresholds, remove eligible fields while preserving booking history, and review immutable `moderationEvents`. |
 
 > **Security Note:** Firestore Security Rules strictly prevent self-assigning the `admin` role or modifying protected fields (`banned`, `warnings`, `ratingCount`, `ratingSum`, occupancy masks, etc.) from client apps.
 
@@ -73,7 +74,7 @@ VERTEX APP/
 ├── Mobile/                             # Flutter app, Firebase config, backend tests & project reports
 │   ├── android/                        # Android platform project & public google-services.json
 │   ├── assets/
-│   │   ├── branding/                   # Original VERTEX wordmark lockup
+│   │   ├── branding/                   # Light/dark VERTEX lockups & local stadium login background
 │   │   └── venues/                     # Bundled illustration venue images
 │   ├── backend_test/
 │   │   ├── firebase.test.mjs           # Auth & Firestore Emulator integration/security rules suite
@@ -87,15 +88,20 @@ VERTEX APP/
 │   │   ├── navigation/role_shell.dart  # Role-based navigation shells (Player, Owner, Admin)
 │   │   ├── screens/                    # UI screens (auth, discover, field_details, location_picker,
 │   │   │                               #   owner, owner_editors, admin, reservations, profile)
-│   │   ├── services/                   # Firebase repository, reservations, codec, photo resize/picker
-│   │   ├── theme/vertex_theme.dart     # Central VERTEX theme & typography
+│   │   ├── services/                   # Firebase repository, reservations, codec, photo resize & theme storage
+│   │   ├── theme/vertex_theme.dart     # Centralized Light/Dark theme, palette & typography
 │   │   ├── utils/egypt_time.dart       # Cairo time zone & daylight-saving utilities
 │   │   └── widgets/                    # Shared reusable UI components & field cards
 │   ├── test/                           # Flutter unit & widget tests (plus in-memory test fixture)
 │   │   ├── support/                    # Demo data & in-memory repository (test fixture only)
+│   │   ├── admin_improvements_test.dart
+│   │   ├── dark_mode_test.dart
 │   │   ├── demo_repository_test.dart
 │   │   ├── field_photo_test.dart
 │   │   ├── firebase_codec_test.dart
+│   │   ├── loading_states_test.dart
+│   │   ├── owner_improvements_test.dart
+│   │   ├── player_improvements_test.dart
 │   │   └── widget_test.dart
 │   ├── verification/                   # UI verification screenshots & hosted test evidence JSONs
 │   ├── web/                            # Web shell, manifest, favicon & app icons
@@ -247,7 +253,7 @@ npm ci
 npm test
 ```
 
-`npm test` runs `Mobile/backend_test/firebase.test.mjs` inside `firebase emulators:exec --project demo-vertex-mobile --only auth,firestore`. It verifies signup, email verification, password reset, profile privacy, role-escalation denial, facility sport-count invariants, photo limits/isolation, booking contention races, multi-slot pricing, rescheduling, cancellation, warning thresholds, external deposits, ratings, and admin moderation.
+`npm test` runs `Mobile/backend_test/firebase.test.mjs` inside `firebase emulators:exec --project demo-vertex-mobile --only auth,firestore`. It verifies signup, email verification, password reset, profile privacy, role-escalation denial, facility sport-count invariants, photo limits/isolation, booking contention races, multi-slot pricing, rescheduling, cancellation, warning thresholds, external deposits, ratings, admin moderation, immutable `moderationEvents`, restriction reasons, and FR20 cross-checks.
 
 ---
 
@@ -265,5 +271,6 @@ npm test
 
 ### Known Constraints
 
-- **FR44 (Account-status emails):** Ban/unban and automatic-ban email delivery require an outbound mail service (Firebase Functions / Trigger Email extension require Blaze; Spark-compatible delivery requires an external worker with restricted credentials). In-app warnings and Firestore restrictions work independently.
+- **Independent field suspension:** Not part of the approved SRS baseline (`FieldStatus` supports `active`, `inactive`, and `removed`). Admins may remove fields meeting the FR20 rating threshold (≥ 10 ratings, average < 2.0) or moderate accounts under FR19/FR38.
+- **FR44 (Account-status emails):** Ban/unban and automatic-ban email delivery require an outbound mail service (Firebase Functions / Trigger Email extension require Blaze; Spark-compatible delivery requires an external worker with restricted credentials). No emails are sent by the client app; in-app warnings, restriction reasons, and Firestore restrictions work independently.
 - **Physical Android verification:** Device installation, physical camera/file-picker walkthroughs, and live mailbox checks are documented as pending in [`Mobile/FINAL_VERIFICATION_REPORT.md`](Mobile/FINAL_VERIFICATION_REPORT.md) and [`Mobile/MANUAL_QA_FIXES_REPORT.md`](Mobile/MANUAL_QA_FIXES_REPORT.md).

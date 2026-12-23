@@ -27,7 +27,7 @@ flutter build apk --debug
 
 To preview the compiled web build on Windows, run `python -m http.server 8790 --bind 127.0.0.1 --directory build/web` and open the [local preview](http://127.0.0.1:8790).
 
-Reservations use Cairo local time and prices in EGP. Optional venue deposits are arranged outside VERTEX.
+Reservations use Cairo local time and prices in EGP. Optional venue deposits are arranged outside VERTEX. The app supports persistent Light and Dark Mode across all roles, real-time booking and moderation notifications, immutable `moderationEvents` audit records, and six deployed composite Firestore indexes on `vertex-82993`.
 
 ## Project guide
 

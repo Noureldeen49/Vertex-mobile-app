@@ -12,9 +12,16 @@ import '../widgets/common.dart';
 import 'location_picker.dart';
 
 class FacilityEditor extends StatefulWidget {
-  const FacilityEditor({super.key, required this.repo, this.facility});
+  const FacilityEditor({
+    super.key,
+    required this.repo,
+    this.facility,
+    this.locationPickerBuilder,
+  });
   final VertexRepository repo;
   final Facility? facility;
+  @visibleForTesting
+  final Widget Function(LatLng? initial)? locationPickerBuilder;
 
   @override
   State<FacilityEditor> createState() => _FacilityEditorState();
@@ -22,6 +29,7 @@ class FacilityEditor extends StatefulWidget {
 
 class _FacilityEditorState extends State<FacilityEditor> {
   final form = GlobalKey<FormState>();
+  final locationFieldKey = GlobalKey<FormFieldState<LatLng>>();
   late final name = TextEditingController(text: widget.facility?.name);
   late final governorate = TextEditingController(
     text: widget.facility?.governorate,
@@ -49,17 +57,23 @@ class _FacilityEditorState extends State<FacilityEditor> {
   }
 
   Future<void> chooseLocation() async {
-    final selected = await openPage<LatLng>(
-      context,
-      LocationPicker(initial: location),
-    );
-    if (selected != null && mounted) setState(() => location = selected);
+    final picker =
+        widget.locationPickerBuilder?.call(location) ??
+        LocationPicker(initial: location);
+    final selected = await openPage<LatLng>(context, picker);
+    if (selected != null &&
+        validCoordinates(selected.latitude, selected.longitude) &&
+        mounted) {
+      setState(() => location = selected);
+      locationFieldKey.currentState?.didChange(selected);
+      locationFieldKey.currentState?.validate();
+    }
   }
 
   Future<void> save() async {
     if (saving || !form.currentState!.validate()) return;
     final pin = location;
-    if (pin == null) {
+    if (pin == null || !validCoordinates(pin.latitude, pin.longitude)) {
       message(context, 'Select the facility location on the map.');
       return;
     }
@@ -109,52 +123,164 @@ class _FacilityEditorState extends State<FacilityEditor> {
               validator: requiredText,
               hint: 'Building 12, Street 9, near the metro entrance',
             ),
-            OutlinedButton.icon(
-              onPressed: saving ? null : chooseLocation,
-              icon: const Icon(Icons.place_outlined),
-              label: Text(
-                location == null
-                    ? 'Select Location on Map'
-                    : 'Change Location on Map',
+            FormField<LatLng>(
+              key: locationFieldKey,
+              initialValue: location,
+              validator: (value) {
+                final pin = location ?? value;
+                if (pin == null ||
+                    !validCoordinates(pin.latitude, pin.longitude)) {
+                  return 'Select the facility location on the map.';
+                }
+                return null;
+              },
+              builder: (field) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: saving ? null : chooseLocation,
+                    icon: const Icon(Icons.place_outlined),
+                    label: Text(
+                      location == null
+                          ? 'Select Location on Map'
+                          : 'Change Location on Map',
+                    ),
+                  ),
+                  if (location case final pin?) ...[
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      decoration: BoxDecoration(
+                        color: context.vxSoftGreen,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: context.vxAccentBorder),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.check_circle_rounded,
+                            color: context.vxAccent,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Location selected',
+                                  style: TextStyle(
+                                    color: context.vxHeading,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '${pin.latitude.toStringAsFixed(6)}, ${pin.longitude.toStringAsFixed(6)}',
+                                  style: TextStyle(
+                                    color: context.vxMuted,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  if (field.hasError)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6, left: 4),
+                      child: Text(
+                        field.errorText!,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
-            if (location case final pin?)
-              Text(
-                '${pin.latitude.toStringAsFixed(6)}, ${pin.longitude.toStringAsFixed(6)}',
-              ),
-            const SizedBox(height: 12),
-            Text('Amenities', style: Theme.of(context).textTheme.titleMedium),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
+            const SizedBox(height: 20),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                for (final choice in amenityChoices)
-                  FilterChip(
-                    avatar: Icon(amenityIcon(choice), size: 16),
-                    label: Text(choice),
-                    selected: amenities.contains(choice),
-                    onSelected:
-                        saving ||
-                            (!amenities.contains(choice) &&
-                                amenities.length >= 16)
-                        ? null
-                        : (selected) => setState(() {
-                            if (selected) {
-                              amenities.add(choice);
-                            } else {
-                              amenities.remove(choice);
-                            }
-                          }),
+                Expanded(
+                  child: Text(
+                    'Amenities',
+                    style: Theme.of(context).textTheme.headlineSmall!.copyWith(
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: amenities.isEmpty
+                        ? context.vxSurfaceGreen
+                        : context.vxSoftGreen,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: amenities.isEmpty
+                          ? context.vxLine
+                          : context.vxAccentBorder,
+                    ),
+                  ),
+                  child: Text(
+                    '${amenities.length} / 16 selected',
+                    style: TextStyle(
+                      color: amenities.isEmpty
+                          ? context.vxMuted
+                          : context.vxAccent,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 12),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                for (final choice in amenityChoices)
+                  _AmenityOption(
+                    label: choice,
+                    icon: amenityIcon(choice),
+                    selected: amenities.contains(choice),
+                    enabled:
+                        !saving &&
+                        (amenities.contains(choice) || amenities.length < 16),
+                    onTap: () => setState(() {
+                      if (amenities.contains(choice)) {
+                        amenities.remove(choice);
+                      } else {
+                        amenities.add(choice);
+                      }
+                    }),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 20),
             Text(
               'Supported sports',
               style: Theme.of(context).textTheme.titleMedium,
             ),
+            const SizedBox(height: 6),
             Wrap(
               spacing: 8,
+              runSpacing: 6,
               children: [
                 for (final sport in Sport.values)
                   FilterChip(
@@ -171,7 +297,7 @@ class _FacilityEditorState extends State<FacilityEditor> {
                   ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 18),
             FilledButton(
               onPressed: saving ? null : save,
               child: Text(saving ? 'Saving…' : 'Save facility'),
@@ -181,6 +307,93 @@ class _FacilityEditorState extends State<FacilityEditor> {
       ),
     ],
   );
+}
+
+class _AmenityOption extends StatelessWidget {
+  const _AmenityOption({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.enabled,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(14);
+    return Opacity(
+      opacity: enabled ? 1.0 : 0.5,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: radius,
+          onTap: enabled ? onTap : null,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            curve: Curves.easeOut,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            decoration: BoxDecoration(
+              color: selected ? context.vxSoftGreen : context.vxSurface,
+              borderRadius: radius,
+              border: Border.all(
+                color: selected
+                    ? (context.isDark ? brandLime : brandGreen)
+                    : context.vxLine,
+                width: selected ? 1.6 : 1.0,
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? (context.isDark ? brandLime : brandGreen)
+                        : context.vxSurfaceGreen,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Icon(
+                    icon,
+                    size: 16,
+                    color: selected
+                        ? (context.isDark ? deepGreen : white)
+                        : context.vxMuted,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: selected
+                        ? context.vxChipSelectedText
+                        : context.vxInk,
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                    fontSize: 13.5,
+                  ),
+                ),
+                if (selected) ...[
+                  const SizedBox(width: 6),
+                  Icon(
+                    Icons.check_circle_rounded,
+                    size: 17,
+                    color: context.vxAccent,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class FieldEditor extends StatefulWidget {
@@ -376,9 +589,9 @@ class _FieldEditorState extends State<FieldEditor> {
             _input(rules, 'Field rules', lines: 3),
             const SectionHeading('Photos'),
             if (widget.repo is LiveVertexSession)
-              const Text(
+              Text(
                 'Up to three JPEG, PNG, or WebP photos. Images are resized automatically.',
-                style: TextStyle(color: muted),
+                style: TextStyle(color: context.vxMuted),
               ),
             const SizedBox(height: 8),
             if (photos.isNotEmpty)
@@ -564,9 +777,9 @@ class _HoursDialogState extends State<_HoursDialog> {
           onTap: () => choose(false),
         ),
         if (end <= start)
-          const Text(
+          Text(
             'Closing time must be after opening.',
-            style: TextStyle(color: brandGreen),
+            style: TextStyle(color: context.vxError),
           ),
       ],
     ),

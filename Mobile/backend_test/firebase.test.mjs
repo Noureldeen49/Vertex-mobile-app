@@ -500,3 +500,101 @@ test('live catalogue publishes the edited legacy value and leaves sibling listin
     assert.deepEqual((await received).sort(),['pitch','sibling']);
   }
 });
+
+test('moderation audit events, restriction reasons, immutability and FR20 cross-checks',async()=>{
+  const admin=user('admin'), owner=user('owner'), customer=user('customer'), other=user('other');
+  const banReason='Repeated policy violation confirmed by support.';
+  const unbanReason='Appeal accepted after owner review.';
+  const removeReason='Average rating fell below 2.0 across 10 reviews.';
+
+  // Non-admin cannot forge a moderation event or read someone else's.
+  await assertFails(setDoc(doc(customer,'moderationEvents','fake'),{
+    targetType:'user',targetId:'owner',recipientId:'owner',action:'ban',
+    reason:banReason,actorId:'customer',createdAt:serverTimestamp(),
+  }));
+
+  // Empty reason, overlong reason, wrong actorId, and mismatched target state are rejected.
+  for (const [id, payload] of [
+    ['empty-reason',{targetType:'user',targetId:'owner',recipientId:'owner',action:'ban',reason:'',actorId:'admin',createdAt:serverTimestamp()}],
+    ['long-reason',{targetType:'user',targetId:'owner',recipientId:'owner',action:'ban',reason:'x'.repeat(281),actorId:'admin',createdAt:serverTimestamp()}],
+    ['wrong-actor',{targetType:'user',targetId:'owner',recipientId:'owner',action:'ban',reason:banReason,actorId:'owner',createdAt:serverTimestamp()}],
+    ['mismatch',{targetType:'user',targetId:'owner',recipientId:'owner',action:'ban',reason:banReason,actorId:'admin',createdAt:serverTimestamp()}],
+  ]) {
+    const badBatch=writeBatch(admin);
+    if (id !== 'mismatch') {
+      badBatch.update(doc(admin,'users','owner'),{banned:true,restrictionReason:banReason,restrictedAt:serverTimestamp()});
+      badBatch.set(doc(admin,'ownerDirectory','owner'),{active:false});
+    }
+    badBatch.set(doc(admin,'moderationEvents',id),payload);
+    await assertFails(badBatch.commit());
+  }
+
+  // Admin ban writes restrictionReason, restrictedAt, ownerDirectory, and immutable event atomically.
+  let batch=writeBatch(admin);
+  batch.update(doc(admin,'users','owner'),{banned:true,restrictionReason:banReason,restrictedAt:serverTimestamp()});
+  batch.set(doc(admin,'ownerDirectory','owner'),{active:false});
+  batch.set(doc(admin,'moderationEvents','ev-ban'),{
+    targetType:'user',targetId:'owner',recipientId:'owner',action:'ban',
+    reason:banReason,actorId:'admin',createdAt:serverTimestamp(),
+  });
+  await assertSucceeds(batch.commit());
+
+  // Banned owner can still read own users/{uid} to see restrictionReason, but cannot access protected feeds.
+  const bannedSelf=(await read(owner,'users','owner')).data();
+  assert.equal(bannedSelf.banned,true);
+  assert.equal(bannedSelf.restrictionReason,banReason);
+  assert.ok(bannedSelf.restrictedAt);
+  await assertFails(read(owner,'fields','pitch'));
+  await assertFails(read(owner,'moderationEvents','ev-ban'));
+  await assertFails(read(other,'moderationEvents','ev-ban'));
+
+  // Moderation events are append-only (even Admin cannot edit or delete them).
+  await assertFails(updateDoc(doc(admin,'moderationEvents','ev-ban'),{reason:'Tampered'}));
+  await assertFails(deleteDoc(doc(admin,'moderationEvents','ev-ban')));
+
+  // Admin unban clears restriction fields, resets warnings, restores directory, and logs event.
+  batch=writeBatch(admin);
+  batch.update(doc(admin,'users','owner'),{banned:false,warnings:0,restrictionReason:'',restrictedAt:null});
+  batch.set(doc(admin,'ownerDirectory','owner'),{active:true});
+  batch.set(doc(admin,'moderationEvents','ev-unban'),{
+    targetType:'user',targetId:'owner',recipientId:'owner',action:'unban',
+    reason:unbanReason,actorId:'admin',createdAt:serverTimestamp(),
+  });
+  await assertSucceeds(batch.commit());
+  assert.equal((await read(owner,'users','owner')).data().restrictionReason,'');
+  assert.equal((await read(owner,'users','owner')).data().restrictedAt,null);
+
+  // Active recipient can read own moderation events; outsider still cannot.
+  assert.equal((await read(owner,'moderationEvents','ev-ban')).data().reason,banReason);
+  assert.equal((await read(owner,'moderationEvents','ev-unban')).data().reason,unbanReason);
+  const ownerEvents=await assertSucceeds(getDocs(query(collection(owner,'moderationEvents'),where('recipientId','==','owner'))));
+  assert.equal(ownerEvents.size,2);
+  await assertFails(getDocs(query(collection(other,'moderationEvents'),where('recipientId','==','owner'))));
+
+  // FR20 still blocks removing an ineligible field even with a moderation event.
+  let ineligibleBatch=writeBatch(admin);
+  ineligibleBatch.update(doc(admin,'fields','pitch'),{status:'removed'});
+  ineligibleBatch.update(doc(admin,'facilities','club'),{sportChange:'pitch','sportCounts.football':increment(-1)});
+  ineligibleBatch.set(doc(admin,'moderationEvents','ev-remove-denied'),{
+    targetType:'field',targetId:'pitch',recipientId:'owner',action:'removeField',
+    reason:removeReason,actorId:'admin',createdAt:serverTimestamp(),
+  });
+  await assertFails(ineligibleBatch.commit());
+
+  // Eligible field removal atomically logs removeField event readable by owner & admin only.
+  await env.withSecurityRulesDisabled(async ctx=>{
+    await updateDoc(doc(ctx.firestore(),'fields','pitch'),{ratingCount:10,ratingSum:11});
+  });
+  batch=writeBatch(admin);
+  batch.update(doc(admin,'fields','pitch'),{status:'removed'});
+  batch.update(doc(admin,'facilities','club'),{sportChange:'pitch','sportCounts.football':increment(-1)});
+  batch.set(doc(admin,'moderationEvents','ev-remove'),{
+    targetType:'field',targetId:'pitch',recipientId:'owner',action:'removeField',
+    reason:removeReason,actorId:'admin',createdAt:serverTimestamp(),
+  });
+  await assertSucceeds(batch.commit());
+  assert.equal((await read(owner,'moderationEvents','ev-remove')).data().reason,removeReason);
+  assert.equal((await read(admin,'moderationEvents','ev-remove')).data().targetId,'pitch');
+  await assertFails(read(customer,'moderationEvents','ev-remove'));
+  await assertFails(read(other,'moderationEvents','ev-remove'));
+});

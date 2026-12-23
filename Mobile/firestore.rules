@@ -57,9 +57,16 @@ service cloud.firestore {
           (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['readAt']) ||
             request.resource.data.readAt == request.time)) ||
         (admin() && resource.data.role in ['player','owner'] &&
-          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['banned','warnings']) &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['banned','warnings','restrictionReason','restrictedAt']) &&
           request.resource.data.banned is bool && request.resource.data.banned != resource.data.banned &&
           request.resource.data.warnings == (request.resource.data.banned ? resource.data.warnings : 0) &&
+          (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['restrictionReason']) ||
+            (request.resource.data.restrictionReason is string &&
+              request.resource.data.restrictionReason.size() <= 280)) &&
+          (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['restrictedAt']) ||
+            (request.resource.data.banned
+              ? request.resource.data.restrictedAt == request.time
+              : request.resource.data.restrictedAt == null)) &&
           (resource.data.role != 'owner' || afterOwnerStatus(id, !request.resource.data.banned))) ||
         (self(id) && role('player') && applyWarning(id));
       match /favorites/{idField} {
@@ -414,6 +421,25 @@ service cloud.firestore {
         review.fieldId == b.fieldId && review.stars is int && review.stars >= 1 && review.stars <= 5 &&
         text(review.comment,0,280) && review.createdAt == request.time &&
         getAfter(bookingPath(id)).data.rated == true && f.lastRating == id;
+    }
+    function validModerationEvent(value) {
+      return admin() &&
+        value.keys().hasOnly(['targetType','targetId','recipientId','action','reason','actorId','createdAt']) &&
+        value.actorId == uid() &&
+        value.createdAt == request.time &&
+        text(value.reason, 1, 280) &&
+        ((value.targetType == 'user' && value.recipientId == value.targetId &&
+            value.action in ['ban','unban'] &&
+            get(userPath(value.targetId)).data.role in ['player','owner'] &&
+            getAfter(userPath(value.targetId)).data.banned == (value.action == 'ban')) ||
+          (value.targetType == 'field' && value.action == 'removeField' &&
+            value.recipientId == get(fieldPath(value.targetId)).data.ownerId &&
+            get(fieldPath(value.targetId)).data.status != 'removed' &&
+            getAfter(fieldPath(value.targetId)).data.status == 'removed'));
+    }
+    match /moderationEvents/{id} {
+      allow read: if admin() || (active() && resource.data.recipientId == uid());
+      allow create: if validModerationEvent(request.resource.data);
     }
     match /ratings/{id} {
       allow read: if active();

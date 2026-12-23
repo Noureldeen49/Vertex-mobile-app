@@ -55,16 +55,41 @@ Future<bool> confirmAction(
 }
 
 class Brand extends StatelessWidget {
-  const Brand({super.key, this.height = 36});
+  const Brand({super.key, this.height = 36, this.onDark = false});
   final double height;
+  final bool onDark;
 
   @override
-  Widget build(BuildContext context) => Image.asset(
-    'assets/branding/vertex-lockup.png',
-    height: height,
-    fit: BoxFit.contain,
-    semanticLabel: 'VERTEX',
-  );
+  Widget build(BuildContext context) {
+    final useDark = onDark || context.isDark;
+    return Image.asset(
+      useDark
+          ? 'assets/branding/vertex-lockup-dark.png'
+          : 'assets/branding/vertex-lockup.png',
+      height: height,
+      fit: BoxFit.contain,
+      semanticLabel: 'VERTEX',
+    );
+  }
+}
+
+class ThemeToggleButton extends StatelessWidget {
+  const ThemeToggleButton({super.key, this.color});
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = ThemeScope.maybeOf(context);
+    final dark = controller?.isDark ?? context.isDark;
+    return IconButton(
+      tooltip: dark ? 'Switch to light mode' : 'Switch to dark mode',
+      onPressed: controller?.toggle,
+      icon: Icon(
+        dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+        color: color,
+      ),
+    );
+  }
 }
 
 class PageBody extends StatelessWidget {
@@ -135,13 +160,87 @@ class SectionHeading extends StatelessWidget {
             if (caption != null)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: Text(caption!, style: const TextStyle(color: muted)),
+                child: Text(caption!, style: TextStyle(color: context.vxMuted)),
               ),
           ],
         ),
       ),
       if (action != null) ...[const SizedBox(width: 8), action!],
     ],
+  );
+}
+
+class BrandedLoadingScreen extends StatelessWidget {
+  const BrandedLoadingScreen({super.key, this.label});
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: context.vxPaper,
+    body: Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Brand(height: 45),
+            const SizedBox(height: 22),
+            SizedBox(
+              width: 28,
+              height: 28,
+              child: CircularProgressIndicator(
+                strokeWidth: 3,
+                color: context.vxAccent,
+              ),
+            ),
+            if (label case final text?) ...[
+              const SizedBox(height: 14),
+              Text(
+                text,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: context.vxMuted,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class LoadingState extends StatelessWidget {
+  const LoadingState({super.key, this.label = 'Loading…'});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(28),
+      child: Column(
+        children: [
+          SizedBox(
+            width: 28,
+            height: 28,
+            child: CircularProgressIndicator(
+              strokeWidth: 3,
+              color: context.vxAccent,
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: context.vxMuted,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    ),
   );
 }
 
@@ -165,8 +264,8 @@ class EmptyState extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 25,
-            backgroundColor: softGreen,
-            foregroundColor: brandGreen,
+            backgroundColor: context.vxSoftGreen,
+            foregroundColor: context.vxAccent,
             child: Icon(icon),
           ),
           const SizedBox(height: 14),
@@ -179,7 +278,7 @@ class EmptyState extends StatelessWidget {
           Text(
             body,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: muted),
+            style: TextStyle(color: context.vxMuted),
           ),
           if (action != null) ...[const SizedBox(height: 14), action!],
         ],
@@ -192,41 +291,45 @@ class Tag extends StatelessWidget {
   const Tag(
     this.label, {
     super.key,
-    this.color = softGreen,
-    this.foreground = brandGreen,
+    this.color,
+    this.foreground,
     this.icon,
   });
   final String label;
-  final Color color, foreground;
+  final Color? color, foreground;
   final IconData? icon;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-    decoration: BoxDecoration(
-      color: color,
-      borderRadius: BorderRadius.circular(8),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (icon != null) ...[
-          Icon(icon, size: 14, color: foreground),
-          const SizedBox(width: 4),
-        ],
-        Flexible(
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-              color: foreground,
+  Widget build(BuildContext context) {
+    final bg = color ?? context.vxSoftGreen;
+    final fg = foreground ?? context.vxAccent;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 14, color: fg),
+            const SizedBox(width: 4),
+          ],
+          Flexible(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                color: fg,
+              ),
             ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 IconData sportIcon(Sport sport) =>
@@ -249,17 +352,27 @@ IconData amenityIcon(String label) =>
     amenityIcons[label] ?? Icons.check_circle_outline;
 
 class VenueImage extends StatelessWidget {
-  const VenueImage({super.key, required this.photo, required this.sport});
+  const VenueImage({
+    super.key,
+    required this.photo,
+    required this.sport,
+    this.fit = BoxFit.cover,
+    this.backgroundColor,
+  });
   final FieldPhoto? photo;
   final Sport sport;
+  final BoxFit fit;
+  final Color? backgroundColor;
 
   @override
   Widget build(BuildContext context) {
+    final backdrop =
+        backgroundColor ?? (sport == Sport.football ? deepGreen : brandGreen);
     final fallback = Semantics(
       image: true,
       label: '${sport.label} photo unavailable',
       child: Container(
-        color: sport == Sport.football ? deepGreen : brandGreen,
+        color: backdrop,
         alignment: Alignment.center,
         child: LayoutBuilder(
           builder: (_, bounds) => Icon(
@@ -270,22 +383,29 @@ class VenueImage extends StatelessWidget {
         ),
       ),
     );
+    Widget wrap(Widget child) => ColoredBox(color: backdrop, child: child);
     if (photo?.asset case final path?) {
-      return Image.asset(
-        path,
-        fit: BoxFit.cover,
-        width: double.infinity,
-        height: double.infinity,
-        errorBuilder: (_, _, _) => fallback,
+      return wrap(
+        Image.asset(
+          path,
+          fit: fit,
+          gaplessPlayback: true,
+          width: double.infinity,
+          height: double.infinity,
+          errorBuilder: (_, _, _) => fallback,
+        ),
       );
     }
     if (photo?.bytes case final bytes?) {
-      return Image.memory(
-        bytes,
-        fit: BoxFit.cover,
-        width: double.infinity,
-        height: double.infinity,
-        errorBuilder: (_, _, _) => fallback,
+      return wrap(
+        Image.memory(
+          bytes,
+          fit: fit,
+          gaplessPlayback: true,
+          width: double.infinity,
+          height: double.infinity,
+          errorBuilder: (_, _, _) => fallback,
+        ),
       );
     }
     return fallback;
@@ -298,47 +418,94 @@ class DepositTerms extends StatelessWidget {
     required this.deposit,
     this.deadline,
     this.estimate,
+    this.showExternalPaymentNote = true,
   });
   final Deposit? deposit;
   final DateTime? deadline, estimate;
+  final bool showExternalPaymentNote;
 
   @override
   Widget build(BuildContext context) {
     final terms = deposit;
     final expires = deadline;
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: softGreen,
-        borderRadius: BorderRadius.circular(12),
+        color: context.vxSoftGreen,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: context.isDark
+              ? brandLime.withValues(alpha: 0.25)
+              : brandGreen.withValues(alpha: 0.2),
+        ),
       ),
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            terms == null
-                ? 'No deposit required'
-                : 'Venue deposit · ${money(terms.amount)}',
-            style: const TextStyle(fontWeight: FontWeight.w800),
-          ),
-          if (terms != null) ...[
-            const SizedBox(height: 4),
-            Text('Payment contact  ${terms.contact}\n${terms.instructions}'),
-            Text(
-              expires == null
-                  ? 'Due ${terms.window.inMinutes} minutes after confirmation.'
-                  : 'Due ${dateLabel(expires)}, ${timeLabel(expires)} Egypt time.',
-            ),
-            if (estimate case final expected?)
-              Text(
-                'If confirmed now, due ${dateLabel(expected)}, ${timeLabel(expected)} Egypt time.',
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: (context.isDark ? brandLime : brandGreen).withValues(
+                alpha: 0.14,
               ),
-            const SizedBox(height: 5),
-            const Text(
-              'Arrange payment directly with the venue outside VERTEX.',
-              style: TextStyle(color: muted),
+              borderRadius: BorderRadius.circular(10),
             ),
-          ],
+            child: Icon(
+              Icons.payments_outlined,
+              size: 20,
+              color: context.vxAccent,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  terms == null
+                      ? 'No deposit required'
+                      : 'Venue deposit · ${money(terms.amount)}',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    color: context.vxHeading,
+                    fontSize: 15,
+                  ),
+                ),
+                if (terms != null) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    'Payment contact  ${terms.contact}\n${terms.instructions}',
+                    style: TextStyle(color: context.vxInk, height: 1.35),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    expires == null
+                        ? 'Due ${terms.window.inMinutes} minutes after confirmation.'
+                        : 'Due ${dateLabel(expires)}, ${timeLabel(expires)} Egypt time.',
+                    style: TextStyle(
+                      color: context.vxMuted,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  if (estimate case final expected?)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        'If confirmed now, due ${dateLabel(expected)}, ${timeLabel(expected)} Egypt time.',
+                        style: TextStyle(color: context.vxMuted),
+                      ),
+                    ),
+                  if (showExternalPaymentNote) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      'Arrange payment directly with the venue outside VERTEX.',
+                      style: TextStyle(color: context.vxMuted),
+                    ),
+                  ],
+                ],
+              ],
+            ),
+          ),
         ],
       ),
     );

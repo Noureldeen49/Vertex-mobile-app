@@ -35,6 +35,9 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
   @override
   Widget build(BuildContext context) {
     final repo = widget.repo;
+    final live = repo is LiveVertexSession ? repo as LiveVertexSession : null;
+    final loading = live?.isLoading(DataFeed.bookings) ?? false;
+    final error = live?.feedError(DataFeed.bookings);
     final bookings = repo.reservations
         .where((b) => selected == null || b.status(repo.now) == selected)
         .toList();
@@ -69,7 +72,15 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
           ],
         ),
         const SizedBox(height: 10),
-        if (bookings.isEmpty)
+        if (loading && bookings.isEmpty)
+          const LoadingState(label: 'Loading reservations…')
+        else if (error != null && bookings.isEmpty)
+          EmptyState(
+            icon: Icons.cloud_off_outlined,
+            title: 'Could not load reservations',
+            body: error,
+          )
+        else if (bookings.isEmpty)
           EmptyState(
             icon: Icons.event_note_outlined,
             title: 'No reservations here',
@@ -205,7 +216,14 @@ class ReservationDetails extends StatelessWidget {
         );
       }
       final status = b.status(repo.now);
-      final customer = owner ? repo.customerFor(b) : null;
+      Account? customer;
+      if (owner) {
+        try {
+          customer = repo.customerFor(b);
+        } on VertexException {
+          customer = null;
+        }
+      }
       final reschedulingOpen =
           !owner &&
           status == BookingStatus.upcoming &&
@@ -232,7 +250,7 @@ class ReservationDetails extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(b.fieldName, style: Theme.of(context).textTheme.headlineMedium),
-          Text(b.location, style: const TextStyle(color: muted)),
+          Text(b.location, style: TextStyle(color: context.vxMuted)),
           const SizedBox(height: 10),
           Card(
             child: Column(
@@ -283,7 +301,7 @@ class ReservationDetails extends StatelessWidget {
               reschedulingOpen
                   ? 'This field is currently unavailable for rescheduling.'
                   : 'Rescheduling closes 24 hours before your original booking.',
-              style: const TextStyle(color: muted),
+              style: TextStyle(color: context.vxMuted),
             ),
           if (canCancel)
             Padding(
@@ -328,11 +346,25 @@ class _RatingScreen extends StatefulWidget {
 class _RatingScreenState extends State<_RatingScreen> {
   final comment = TextEditingController();
   int score = 0;
+  bool busy = false;
 
   @override
   void dispose() {
     comment.dispose();
     super.dispose();
+  }
+
+  Future<void> submit() async {
+    if (busy || score == 0) return;
+    setState(() => busy = true);
+    try {
+      await runAction(context, () async {
+        await widget.repo.rate(widget.booking.id, score, comment.text);
+        if (mounted) Navigator.pop(context);
+      }, 'Rating submitted.');
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
   }
 
   @override
@@ -346,7 +378,7 @@ class _RatingScreenState extends State<_RatingScreen> {
         children: [
           for (var value = 1; value <= 5; value++)
             IconButton(
-              color: brandGreen,
+              color: context.vxAccent,
               tooltip: '$value ${value == 1 ? 'star' : 'stars'}',
               onPressed: () => setState(() => score = value),
               icon: Icon(
@@ -364,13 +396,8 @@ class _RatingScreenState extends State<_RatingScreen> {
       ),
       const SizedBox(height: 10),
       FilledButton(
-        onPressed: score == 0
-            ? null
-            : () => runAction(context, () async {
-                await widget.repo.rate(widget.booking.id, score, comment.text);
-                if (context.mounted) Navigator.pop(context);
-              }, 'Rating submitted.'),
-        child: const Text('Submit rating'),
+        onPressed: busy || score == 0 ? null : submit,
+        child: Text(busy ? 'Submitting…' : 'Submit rating'),
       ),
     ],
   );

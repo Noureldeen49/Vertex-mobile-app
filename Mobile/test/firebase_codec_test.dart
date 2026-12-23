@@ -160,4 +160,44 @@ void main() {
     expect(venue(100, 31).directions, isNull);
     expect(venue(0, 0).directions, isNull);
   });
+
+  test('moderation fields and events decode safely and reject invalid actions', () {
+    final when = Timestamp.fromDate(DateTime.utc(2026, 12, 23, 12));
+    final restricted = readAccount('u1', {
+      'name': 'Player',
+      'email': 'p@example.test',
+      'role': 'player',
+      'warnings': 2,
+      'banned': true,
+      'restrictionReason': 'Repeated misconduct',
+      'restrictedAt': when,
+    });
+    expect(restricted.restrictionReason, 'Repeated misconduct');
+    expect(restricted.restrictedAt, DateTime.utc(2026, 12, 23, 12));
+
+    final event = readModerationEvent('m1', {
+      'targetType': 'field',
+      'targetId': 'f4',
+      'recipientId': 'o2',
+      'action': 'removeField',
+      'reason': 'Rating below 2.0 across 10 reviews.',
+      'actorId': 'a1',
+      'createdAt': when,
+    });
+    expect(event.actionLabel, 'Field removed');
+    expect(event.recipientId, 'o2');
+
+    expect(
+      () => readModerationEvent('m2', {
+        'targetType': 'field',
+        'targetId': 'f4',
+        'recipientId': 'o2',
+        'action': 'suspendField',
+        'reason': 'Unsupported action.',
+        'actorId': 'a1',
+        'createdAt': when,
+      }),
+      throwsFormatException,
+    );
+  });
 }

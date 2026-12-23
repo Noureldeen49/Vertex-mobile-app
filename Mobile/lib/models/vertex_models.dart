@@ -36,11 +36,14 @@ class Account {
     this.warnings = 0,
     this.banned = false,
     this.verified = false,
+    this.restrictionReason = '',
+    this.restrictedAt,
   });
-  final String id, name, email, phone;
+  final String id, name, email, phone, restrictionReason;
   final Role role;
   final int warnings;
   final bool banned, verified;
+  final DateTime? restrictedAt;
 
   Account copyWith({
     String? name,
@@ -48,6 +51,9 @@ class Account {
     int? warnings,
     bool? banned,
     bool? verified,
+    String? restrictionReason,
+    DateTime? restrictedAt,
+    bool clearRestrictedAt = false,
   }) => Account(
     id: id,
     name: name ?? this.name,
@@ -57,6 +63,10 @@ class Account {
     warnings: warnings ?? this.warnings,
     banned: banned ?? this.banned,
     verified: verified ?? this.verified,
+    restrictionReason: restrictionReason ?? this.restrictionReason,
+    restrictedAt: clearRestrictedAt
+        ? null
+        : (restrictedAt ?? this.restrictedAt),
   );
 }
 
@@ -265,6 +275,29 @@ class VertexNotice {
   final String id, title, body;
   final DateTime createdAt;
   bool read = false;
+}
+
+class ModerationEvent {
+  const ModerationEvent({
+    required this.id,
+    required this.targetType,
+    required this.targetId,
+    required this.recipientId,
+    required this.action,
+    required this.reason,
+    required this.actorId,
+    required this.createdAt,
+  });
+  final String id, targetType, targetId, recipientId, action, reason, actorId;
+  final DateTime createdAt;
+
+  String get actionLabel => switch (action) {
+    'ban' => 'Account restricted',
+    'autoBan' => 'Automatic restriction',
+    'unban' => 'Account restored',
+    'removeField' => 'Field removed',
+    _ => 'Moderation action',
+  };
 }
 
 class FieldFilter {

@@ -6,6 +6,8 @@ import '../models/vertex_models.dart';
 
 enum ResetDelivery { demoLink, requested }
 
+enum DataFeed { catalogue, bookings, inbox, favorites, accounts, moderation }
+
 abstract interface class VertexDemoSession {
   Future<void> openDemo(Role role);
 }
@@ -13,6 +15,8 @@ abstract interface class VertexDemoSession {
 abstract interface class LiveVertexSession {
   bool get loading;
   String? get recordsMessage;
+  bool isLoading(DataFeed feed);
+  String? feedError(DataFeed feed);
   bool availabilityLoading(DateTime day);
   String? availabilityError(DateTime day, {String? fieldId});
   void retryAvailability(DateTime day);
@@ -70,6 +74,7 @@ abstract interface class VertexRepository implements Listenable {
 
   List<Account> get accounts;
   List<SportsField> get registeredFields;
-  FutureOr<void> setBan(String id, bool banned);
-  FutureOr<void> removeField(String id);
+  List<ModerationEvent> moderationHistory({String? targetId});
+  FutureOr<void> setBan(String id, bool banned, {String reason = ''});
+  FutureOr<void> removeField(String id, {String reason = ''});
 }

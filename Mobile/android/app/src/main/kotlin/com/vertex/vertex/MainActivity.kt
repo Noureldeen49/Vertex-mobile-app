@@ -15,6 +15,22 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(engine: FlutterEngine) {
         super.configureFlutterEngine(engine)
+        val prefs = getSharedPreferences("vertex_prefs", MODE_PRIVATE)
+        MethodChannel(engine.dartExecutor.binaryMessenger, "vertex/preferences").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "getThemeMode" -> result.success(prefs.getString("theme_mode", null))
+                "setThemeMode" -> {
+                    val mode = call.argument<String>("mode")
+                    if (mode == "dark" || mode == "light") {
+                        prefs.edit().putString("theme_mode", mode).apply()
+                        result.success(null)
+                    } else {
+                        result.error("invalid", "Unsupported theme mode.", null)
+                    }
+                }
+                else -> result.notImplemented()
+            }
+        }
         MethodChannel(engine.dartExecutor.binaryMessenger, "vertex/photos").setMethodCallHandler { call, result ->
             when {
                 call.method != "pickPhoto" -> result.notImplemented()
